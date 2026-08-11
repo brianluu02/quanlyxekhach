@@ -1,0 +1,151 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <h2>Danh sách Tuyến xe (Sài Gòn - Bình Định)</h2>
+  <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Thêm Tuyến Xe</button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã tuyến</th>
+          <th>Tên tuyến</th>
+          <th>Điểm xuất phát</th>
+          <th>Điểm kết thúc</th>
+          <th>Giá vé chuẩn</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="tuyenTableBody">
+        <tr><td colspan="6" style="text-align:center;">Đang tải dữ liệu...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Form -->
+<div id="tuyenModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm mới Tuyến Xe</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="tuyenForm" onsubmit="handleSave(event)">
+      <div class="form-group">
+        <label>Mã tuyến (Ví dụ: TX01)</label>
+        <input type="text" id="maTuyen" class="form-control" required placeholder="TX01, TX02...">
+      </div>
+      <div class="form-group">
+        <label>Tên tuyến xe</label>
+        <input type="text" id="tenTuyen" class="form-control" required placeholder="Sài Gòn - Bình Định">
+      </div>
+      <div class="form-group">
+        <label>Điểm xuất phát</label>
+        <input type="text" id="diemXuatPhat" class="form-control" required placeholder="Bến xe Miền Đông">
+      </div>
+      <div class="form-group">
+        <label>Điểm kết thúc</label>
+        <input type="text" id="diemKetThuc" class="form-control" required placeholder="Bến xe Quy Nhơn">
+      </div>
+      <div class="form-group">
+        <label>Giá vé chuẩn (VNĐ)</label>
+        <input type="number" id="giaVeChuan" class="form-control" required value="350000">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let tuyenListCache = [];
+
+  window.addEventListener('DOMContentLoaded', loadData);
+
+  function loadData() {
+    google.script.run
+      .withSuccessHandler(data => {
+        tuyenListCache = data;
+        renderTable(data);
+      })
+      .getTuyenXeList();
+  }
+
+  function renderTable(list) {
+    const tbody = document.getElementById('tuyenTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Chưa có tuyến xe nào</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong>${r['Mã tuyến']}</strong></td>
+        <td>${r['Tên tuyến']}</td>
+        <td>${r['Điểm xuất phát']}</td>
+        <td>${r['Điểm kết thúc']}</td>
+        <td><strong style="color: #10b981;">${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(r['Giá vé chuẩn'])}</strong></td>
+        <td>
+          <button class="btn btn-warning" style="padding: 4px 8px;" onclick="editRow('${r['Mã tuyến']}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger" style="padding: 4px 8px;" onclick="deleteRow('${r['Mã tuyến']}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function openModal() {
+    document.getElementById('tuyenForm').reset();
+    document.getElementById('maTuyen').removeAttribute('readonly');
+    document.getElementById('modalTitle').innerText = 'Thêm mới Tuyến Xe';
+    document.getElementById('tuyenModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('tuyenModal').style.display = 'none';
+  }
+
+  function editRow(maTuyen) {
+    const item = tuyenListCache.find(r => r['Mã tuyến'] === maTuyen);
+    if (!item) return;
+    
+    document.getElementById('maTuyen').value = item['Mã tuyến'];
+    document.getElementById('maTuyen').setAttribute('readonly', 'readonly');
+    document.getElementById('tenTuyen').value = item['Tên tuyến'];
+    document.getElementById('diemXuatPhat').value = item['Điểm xuất phát'];
+    document.getElementById('diemKetThuc').value = item['Điểm kết thúc'];
+    document.getElementById('giaVeChuan').value = item['Giá vé chuẩn'];
+    
+    document.getElementById('modalTitle').innerText = 'Chỉnh sửa Tuyến Xe';
+    document.getElementById('tuyenModal').style.display = 'flex';
+  }
+
+  function handleSave(e) {
+    e.preventDefault();
+    const data = {
+      'Mã tuyến': document.getElementById('maTuyen').value,
+      'Tên tuyến': document.getElementById('tenTuyen').value,
+      'Điểm xuất phát': document.getElementById('diemXuatPhat').value,
+      'Điểm kết thúc': document.getElementById('diemKetThuc').value,
+      'Giá vé chuẩn': Number(document.getElementById('giaVeChuan').value)
+    };
+    
+    google.script.run
+      .withSuccessHandler(res => {
+        closeModal();
+        loadData();
+      })
+      .withFailureHandler(err => alert('Lỗi: ' + err.message))
+      .saveTuyenXe(data);
+  }
+
+  function deleteRow(maTuyen) {
+    if (confirm(`Bạn có chắc muốn xóa tuyến xe [${maTuyen}]?`)) {
+      google.script.run
+        .withSuccessHandler(() => loadData())
+        .withFailureHandler(err => alert('Lỗi: ' + err.message))
+        .deleteTuyenXe(maTuyen);
+    }
+  }
+</script>

@@ -1,0 +1,171 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <h2>Quản lý Nhân sự & Phân quyền Tài khoản</h2>
+  <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-user-plus"></i> Thêm Nhân Viên</button>
+</div>
+
+<div style="display: flex; gap: 10px; margin-bottom: 20px;">
+  <button class="btn btn-secondary filter-btn active" onclick="filterRole('')">Tất cả nhân sự</button>
+  <button class="btn btn-secondary filter-btn" onclick="filterRole('Tài xế')">Tài xế</button>
+  <button class="btn btn-secondary filter-btn" onclick="filterRole('Phụ xe')">Phụ xe</button>
+  <button class="btn btn-secondary filter-btn" onclick="filterRole('Nhân viên bán vé')">Bán vé</button>
+  <button class="btn btn-secondary filter-btn" onclick="filterRole('Admin')">Admin</button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Email (Đăng nhập)</th>
+          <th>Họ và Tên</th>
+          <th>Số điện thoại</th>
+          <th>Chức vụ / Vai trò</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="nvTableBody">
+        <tr><td colspan="5" style="text-align:center;">Đang tải dữ liệu...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Form -->
+<div id="nvModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm mới Nhân viên</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="nvForm" onsubmit="handleSave(event)">
+      <div class="form-group">
+        <label>Email đăng nhập Google</label>
+        <input type="email" id="email" class="form-control" required placeholder="taixe.nam@nhaxe.com">
+      </div>
+      <div class="form-group">
+        <label>Họ và Tên</label>
+        <input type="text" id="hoTen" class="form-control" required placeholder="Lê Văn Nam">
+      </div>
+      <div class="form-group">
+        <label>Số điện thoại liên hệ</label>
+        <input type="tel" id="soDienThoai" class="form-control" required placeholder="0923456789">
+      </div>
+      <div class="form-group">
+        <label>Chức vụ / Vai trò AppSheet</label>
+        <select id="chucVu" class="form-control">
+          <option value="Admin">Admin</option>
+          <option value="Nhân viên bán vé">Nhân viên bán vé</option>
+          <option value="Tài xế">Tài xế</option>
+          <option value="Phụ xe">Phụ xe</option>
+        </select>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu nhân viên</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let nvListCache = [];
+  let currentFilter = '';
+
+  window.addEventListener('DOMContentLoaded', loadData);
+
+  function loadData() {
+    google.script.run
+      .withSuccessHandler(data => {
+        nvListCache = data;
+        renderTable();
+      })
+      .getNhanVienList();
+  }
+
+  function filterRole(role) {
+    currentFilter = role;
+    renderTable();
+  }
+
+  function renderTable() {
+    const list = currentFilter ? nvListCache.filter(r => r['Chức vụ'] === currentFilter) : nvListCache;
+    const tbody = document.getElementById('nvTableBody');
+    
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Không có nhân viên nào phù hợp</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => {
+      let badgeClass = 'badge-info';
+      if (r['Chức vụ'] === 'Tài xế') badgeClass = 'badge-success';
+      if (r['Chức vụ'] === 'Phụ xe') badgeClass = 'badge-warning';
+      if (r['Chức vụ'] === 'Admin') badgeClass = 'badge-danger';
+
+      return `
+        <tr>
+          <td><strong>${r['Email']}</strong></td>
+          <td>${r['Họ tên']}</td>
+          <td>${r['Số điện thoại']}</td>
+          <td><span class="badge ${badgeClass}">${r['Chức vụ']}</span></td>
+          <td>
+            <button class="btn btn-warning" style="padding: 4px 8px;" onclick="editRow('${r['Email']}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger" style="padding: 4px 8px;" onclick="deleteRow('${r['Email']}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openModal() {
+    document.getElementById('nvForm').reset();
+    document.getElementById('email').removeAttribute('readonly');
+    document.getElementById('modalTitle').innerText = 'Thêm mới Nhân viên';
+    document.getElementById('nvModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('nvModal').style.display = 'none';
+  }
+
+  function editRow(email) {
+    const item = nvListCache.find(r => r['Email'] === email);
+    if (!item) return;
+
+    document.getElementById('email').value = item['Email'];
+    document.getElementById('email').setAttribute('readonly', 'readonly');
+    document.getElementById('hoTen').value = item['Họ tên'];
+    document.getElementById('soDienThoai').value = item['Số điện thoại'];
+    document.getElementById('chucVu').value = item['Chức vụ'];
+
+    document.getElementById('modalTitle').innerText = 'Chỉnh sửa Nhân viên';
+    document.getElementById('nvModal').style.display = 'flex';
+  }
+
+  function handleSave(e) {
+    e.preventDefault();
+    const data = {
+      'Email': document.getElementById('email').value,
+      'Họ tên': document.getElementById('hoTen').value,
+      'Số điện thoại': document.getElementById('soDienThoai').value,
+      'Chức vụ': document.getElementById('chucVu').value
+    };
+
+    google.script.run
+      .withSuccessHandler(() => {
+        closeModal();
+        loadData();
+      })
+      .withFailureHandler(err => alert('Lỗi: ' + err.message))
+      .saveNhanVien(data);
+  }
+
+  function deleteRow(email) {
+    if (confirm(`Bạn có chắc muốn xóa nhân viên [${email}]?`)) {
+      google.script.run
+        .withSuccessHandler(() => loadData())
+        .withFailureHandler(err => alert('Lỗi: ' + err.message))
+        .deleteNhanVien(email);
+    }
+  }
+</script>

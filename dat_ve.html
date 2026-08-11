@@ -1,0 +1,2250 @@
+<style>
+  /* Search & Filter Bar */
+  .search-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .search-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 16px;
+    align-items: flex-end;
+  }
+
+  @media (max-width: 800px) {
+    .search-form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Trip Cards Grid */
+  .trip-cards-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .trip-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s ease;
+  }
+
+  .trip-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+  }
+
+  .trip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .trip-time-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .trip-time {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .trip-duration {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  .trip-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .trip-price {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #10b981;
+  }
+
+  /* Trip Header Summary Bar inside Modal */
+  .trip-info-header-bar {
+    background: #0f172a;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+  }
+
+  .trip-info-left {
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .trip-stats-right {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .occupancy-bar {
+    height: 10px;
+    background: #334155;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    margin: 6px 0;
+  }
+
+  .bar-paid {
+    background: #10b981;
+  }
+
+  .bar-reserved {
+    background: #f59e0b;
+  }
+
+  /* Dynamic Seat Map Decks Layout */
+  .seat-deck-container {
+    background: #0f172a;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  /* Khung chứa Tầng dưới + Tầng trên */
+  .decks-side-by-side {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    box-sizing: border-box !important;
+
+    /* Cho 2 tầng nằm vừa trong chiều rộng A4 */
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+
+    gap: 5px !important;
+
+    overflow: hidden !important;
+  }
+
+  @media (max-width: 900px) {
+    .decks-side-by-side {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .deck-panel {
+    background: #1e293b;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .deck-panel-header {
+    font-size: 0.88rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #475569;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .seat-grid-deck {
+    display: grid;
+    gap: 8px;
+  }
+
+  .seat-grid-deck.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .seat-grid-deck.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .seat-grid-deck.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .seat-grid-deck.cols-5 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+
+  /* Detailed Seat Cell Card */
+  .seat-card {
+    border-radius: 5px;
+    padding: 2px 4px;
+    font-size: 0.68rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 40px;
+    border: 1px solid #475569;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .seat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  .seat-card.empty {
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px dashed #475569;
+    cursor: pointer;
+  }
+
+  .seat-card.empty:hover {
+    background: #334155;
+    color: #ffffff;
+    border-color: #3b82f6;
+  }
+
+  .seat-card.paid {
+    background: #fef08a;
+    /* Yellow */
+    color: #713f12;
+    border-color: #eab308;
+  }
+
+  .seat-card.reserved {
+    background: #fecdd3;
+    /* Pink / Soft Red */
+    color: #881337;
+    border-color: #f43f5e;
+  }
+
+  .seat-card.double-room {
+    background: #f3e8ff;
+    /* Purple for 2-passenger Double Room */
+    color: #581c87;
+    border-color: #c084fc;
+  }
+
+  .seat-card.aisle-seat {
+    background: #fff7ed;
+    /* Soft Orange for floor/aisle seats */
+    color: #9a3412;
+    border-color: #f97316;
+  }
+
+  .seat-card.boarded {
+    background: #bbf7d0;
+    /* Soft Green */
+    color: #14532d;
+    border-color: #22c55e;
+  }
+
+  .seat-card.selected-item {
+    background: #10b981;
+    color: #ffffff;
+    border-color: #059669;
+  }
+
+  .phoi-layout-24p .seat-card {
+    min-height: 40px;
+    font-size: 0.72rem;
+    padding: 3px 5px;
+  }
+
+  .phoi-layout-34p .seat-card {
+    min-height: 40px;
+    font-size: 0.65rem;
+    padding: 3px 5px;
+  }
+
+  .phoi-layout-36p .seat-card {
+    min-height: 40px;
+    font-size: 0.65rem;
+    padding: 3px 5px;
+  }
+
+  .seat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    line-height: 1.1;
+    margin-bottom: 1px;
+  }
+
+  .seat-price {
+    font-weight: 800;
+    font-size: 0.75rem;
+    color: #047857;
+    white-space: nowrap;
+  }
+
+  .seat-price.empty-price {
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 0.7rem;
+  }
+
+  .seat-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .seat-customer-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #000000;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .cust-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cust-sdt {
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: #1e3a8a;
+    flex-shrink: 0;
+  }
+
+  .seat-loc-line {
+    font-size: 0.66rem;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+  }
+
+  .seat-empty-text {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  .seat-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+
+  .seat-code {
+    font-weight: 800;
+    font-size: 0.82rem;
+  }
+
+  .purple-badge {
+    background: #a855f7;
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .orange-badge {
+    background: #f97316;
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .index-badge {
+    background: #2563eb;
+    color: #ffffff;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+  }
+
+  .action-icon-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    font-size: 0.65rem;
+    color: currentColor;
+    transition: all 0.15s;
+  }
+
+  .action-icon-btn:hover {
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .seat-legend {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+
+  .selected-summary {
+    background: #1e293b;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .qr-ticket-card {
+    background: #ffffff;
+    color: #0f172a;
+    padding: 24px;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  /* STRICT 1-PAGE A4 PORTRAIT PRINTING FORMATION (ELIMINATES ALL BLANK EXTRA PAGES) */
+  @page {
+    size: A4 portrait;
+    margin: 4mm 5mm;
+  }
+
+  @media print {
+
+    html,
+    body {
+      overflow-x: hidden !important;
+      overflow-y: hidden !important;
+      box-sizing: border-box !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-size: 11px !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .sidebar,
+    .topbar,
+    .search-card,
+    .trip-cards-list,
+    .card,
+    footer,
+    .no-print,
+    .modal-header.no-print,
+    #datVeModal,
+    #editTicketModal,
+    #qrModal {
+      display: none !important;
+    }
+
+    .main-wrapper,
+    .content-container {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      display: block !important;
+      overflow: hidden !important;
+    }
+
+    #phoiVeModal,
+    #phoiVeModal *,
+    #printableTicket,
+    #printableTicket * {
+      visibility: visible !important;
+    }
+
+    #phoiVeModal {
+      display: block !important;
+      position: static !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      box-shadow: none !important;
+      page-break-after: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    #phoiVeModal .modal-content {
+      border: none !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+
+    #printableTicket {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+    }
+
+    .phoi-header-a4 {
+      background: #f8fafc !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+      padding: 3px 6px !important;
+      margin-bottom: 3px !important;
+      display: grid !important;
+      grid-template-columns: 2fr 1fr !important;
+      gap: 6px !important;
+      box-sizing: border-box !important;
+    }
+
+    .phoi-header-a4 * {
+      font-size: 9.5px !important;
+      color: #000000 !important;
+      line-height: 1.25 !important;
+    }
+
+    .phoi-header-title {
+      font-size: 12.5px !important;
+      font-weight: bold !important;
+      color: #000000 !important;
+    }
+
+    .phoi-header-stats {
+      border-left: 1px dashed #000000 !important;
+      padding-left: 6px !important;
+    }
+
+    .phoi-header-stats div,
+    .phoi-header-stats strong {
+      color: #000000 !important;
+    }
+
+    .phoi-decks-wrapper {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 4px !important;
+      margin-bottom: 3px !important;
+    }
+
+    .phoi-deck-box,
+    .phoi-luong-box {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      border-radius: 4px !important;
+      padding: 3px !important;
+      margin-top: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .phoi-deck-header {
+      font-size: 9.5px !important;
+      font-weight: bold !important;
+      margin-bottom: 2px !important;
+      padding-bottom: 2px !important;
+      border-bottom: 1px dashed #000000 !important;
+      color: #000000 !important;
+    }
+
+    .seat-grid-deck {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      gap: 2px !important;
+      overflow: hidden !important;
+    }
+
+    .seat-card {
+      border: 1px solid #334155 !important;
+      box-shadow: none !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      min-height: 35px !important;
+      padding: 1px 3px !important;
+      page-break-inside: avoid !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      word-break: break-word !important;
+    }
+
+    .phoi-layout-24p .seat-card {
+      min-height: 32px !important;
+    }
+
+    .phoi-layout-34p .seat-card {
+      min-height: 35px !important;
+    }
+
+    .phoi-layout-36p .seat-card {
+      min-height: 36px !important;
+    }
+
+    .seat-card-header {
+      line-height: 1.1 !important;
+    }
+
+    .seat-code {
+      font-size: 9.5px !important;
+      font-weight: bold !important;
+      color: #000000 !important;
+      white-space: nowrap !important;
+    }
+
+    .seat-price {
+      font-size: 9px !important;
+      font-weight: bold !important;
+      color: #000000 !important;
+      white-space: nowrap !important;
+    }
+
+    .cust-name {
+      font-size: 9px !important;
+      font-weight: bold !important;
+      color: #000000 !important;
+      white-space: nowrap !important;
+    }
+
+    .cust-sdt {
+      font-size: 8.5px !important;
+      font-weight: bold !important;
+      color: #000000 !important;
+      white-space: nowrap !important;
+    }
+
+    .seat-loc-line {
+      font-size: 8px !important;
+      color: #000000 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .seat-empty-text {
+      font-size: 8px !important;
+      color: #64748b !important;
+      text-align: center !important;
+    }
+
+    .seat-card.empty {
+      background: #ffffff !important;
+      color: #64748b !important;
+      border: 1px dashed #cbd5e1 !important;
+    }
+
+    .seat-card.paid {
+      background: #fef9c3 !important;
+      color: #713f12 !important;
+      border: 1px solid #ca8a04 !important;
+    }
+
+    .seat-card.reserved {
+      background: #ffe4e6 !important;
+      color: #9f1239 !important;
+      border: 1px solid #e11d48 !important;
+    }
+
+    .seat-card.boarded {
+      background: #dcfce7 !important;
+      color: #14532d !important;
+      border: 1px solid #16a34a !important;
+    }
+
+    .seat-card.double-room {
+      background: #fae8ff !important;
+      color: #6b21a8 !important;
+      border: 1px solid #a855f7 !important;
+    }
+
+    .seat-card.aisle-seat {
+      background: #ffedd5 !important;
+      color: #9a3412 !important;
+      border: 1px solid #ea580c !important;
+    }
+
+    .phoi-footer-a4 {
+      display: flex !important;
+      justify-content: space-between !important;
+      margin-top: 4px !important;
+      padding-top: 3px !important;
+      border-top: 1px solid #000000 !important;
+      font-size: 9.5px !important;
+      color: #000000 !important;
+      page-break-inside: avoid !important;
+    }
+
+    .sig-space {
+      margin-top: 14px !important;
+      font-size: 8.5px !important;
+      color: #000000 !important;
+    }
+
+  }
+</style>
+
+
+<!-- Thanh Tra Cứu Chuyến Xe -->
+<div class="search-card">
+  <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+    <i class="fa-solid fa-magnifying-glass-location" style="color: var(--primary);"></i>
+    Tra Cứu & Đặt Vé Chuyến Xe Khởi Hành
+  </h3>
+  <div class="search-form-grid">
+    <div class="form-group" style="margin:0;">
+      <label>Ngày khởi hành (Chỉ chọn từ hôm nay trở đi)</label>
+      <input type="date" id="filterNgayChay" class="form-control" onchange="onSearchSubmit()">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Tuyến đường</label>
+      <select id="filterMaTuyen" class="form-control" onchange="onSearchSubmit()">
+        <option value="">Tất cả các tuyến</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Tìm theo Mã chuyến / Biển số xe</label>
+      <input type="text" id="filterSearchKey" class="form-control" placeholder="Nhập mã chuyến hoặc biển số xe..."
+        onkeyup="onSearchSubmit()">
+    </div>
+    <div>
+      <button class="btn btn-primary" onclick="onSearchSubmit()"><i class="fa-solid fa-filter"></i> Lọc Chuyến</button>
+    </div>
+  </div>
+</div>
+
+<!-- Danh sách Chuyến xe Khả dụng -->
+<div class="no-print"
+  style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+
+  <h3>
+    Danh sách Chuyến xe đang chạy
+    (<span id="countChuyenXe">0</span> chuyến)
+  </h3>
+
+  <button class="btn btn-secondary" onclick="loadAllData()">
+    <i class="fa-solid fa-rotate"></i> Làm Mới Dữ Liệu
+  </button>
+</div>
+
+
+<div id="tripCardsList" class="trip-cards-list">
+  <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">
+    <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+    <p style="margin-top: 10px;">Đang tải danh sách chuyến xe...</p>
+  </div>
+</div>
+
+<!-- Bảng Lịch Sử & Danh Sách Vé Đã Đặt -->
+<div class="no-print"
+  style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+  <h3>Danh Sách Vé Đã Đặt (Tùy Chọn Thời Gian & Mới Nhất Lên Đầu)</h3>
+</div>
+
+<!-- Thanh Lọc Thời Gian Tùy Chỉnh Cho Danh Sách Vé -->
+<div class="card" style="margin-bottom: 16px;">
+  <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+    <div class="form-group" style="margin:0; flex: 1; min-width: 150px;">
+      <label>Từ ngày</label>
+      <input type="date" id="historyFromDate" class="form-control" onchange="filterHistoryTable()">
+    </div>
+    <div class="form-group" style="margin:0; flex: 1; min-width: 150px;">
+      <label>Đến ngày</label>
+      <input type="date" id="historyToDate" class="form-control" onchange="filterHistoryTable()">
+    </div>
+    <div class="form-group" style="margin:0; flex: 1; min-width: 160px;">
+      <label>Trạng thái vé</label>
+      <select id="historyStatusFilter" class="form-control" onchange="filterHistoryTable()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="Đã xác nhận">Đã xác nhận</option>
+        <option value="Giữ chỗ">Giữ chỗ</option>
+        <option value="Đã lên xe">Đã lên xe</option>
+        <option value="Đã hủy">Đã hủy</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0; flex: 1.5; min-width: 200px;">
+      <label>Tìm kiếm nhanh</label>
+      <input type="text" id="historySearchInput" class="form-control" placeholder="Tìm theo Mã vé / SĐT / Tên khách..."
+        onkeyup="filterHistoryTable()">
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="btn btn-secondary" onclick="setHistoryPreset('todayTomorrow')">Hôm nay & Mai</button>
+      <button class="btn btn-secondary" onclick="setHistoryPreset('all')">Tất cả</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã vé (QR)</th>
+          <th>Thông tin Chuyến</th>
+          <th>Hành khách</th>
+          <th>Vị trí ghế</th>
+          <th>Điểm đón / Trả</th>
+          <th>Tổng tiền</th>
+          <th>Thanh toán</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="datVeTableBody">
+        <tr>
+          <td colspan="9" style="text-align:center;">Đang tải danh sách vé...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Chọn Chuyến, Phơi Vé & Đặt Vé -->
+<div id="datVeModal" class="modal">
+  <div class="modal-content" style="max-width: 960px;">
+    <div class="modal-header">
+      <h3 id="modalTitle"><i class="fa-solid fa-ticket" style="color: var(--primary);"></i> Quản Lý Chuyến Xe & Phơi Vé
+        Khách Hàng</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+
+    <!-- Thông tin tổng quan chuyến xe & Thống kê occupancy -->
+    <div class="trip-info-header-bar">
+      <div class="trip-info-left">
+        <div><strong>Loại xe:</strong> <span id="hdrLoaiXe">Limousine 34 phòng</span></div>
+        <div><strong>Biển số xe:</strong> <strong style="color: #3b82f6;" id="hdrBienSo">51B-123.45</strong> |
+          <strong>Khởi hành:</strong> <span id="hdrGioXuatBen">19:00</span> <i class="fa-solid fa-arrow-right"></i>
+          <strong>Đến D.Kiến:</strong> <span id="hdrGioDen">06:00 (Hôm sau)</span>
+        </div>
+        <div><strong>Tài xế:</strong> <span id="hdrTaiXe">Nguyễn Văn Nam (0923.456.789)</span> | <strong>Phụ
+            xe:</strong> <span id="hdrPhuXe">Hoàng Tuấn (0945.678.901)</span></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;"><strong>Ghi chú chuyến:</strong>
+          <span id="hdrGhiChu">Xe bảo dưỡng định kỳ, điều hòa mát</span>
+        </div>
+      </div>
+      <div class="trip-stats-right">
+        <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.85rem;">
+          <span>Thống kê ghế</span>
+          <span id="statFilledText">30/34 (88%)</span>
+        </div>
+        <div class="occupancy-bar">
+          <div id="barPaid" class="bar-paid" style="width: 50%;"></div>
+          <div id="barReserved" class="bar-reserved" style="width: 30%;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+          <span>Thanh toán: <strong style="color: #f59e0b;" id="statPaidCount">0</strong></span>
+          <span>Đặt chỗ: <strong style="color: #ef4444;" id="statReservedCount">0</strong></span>
+          <span>Trống: <strong style="color: #10b981;" id="statEmptyCount">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh thao tác phơi vé nhanh & Legend chú thích -->
+    <div
+      style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="printPhoiFromBookingModal()"><i
+            class="fa-solid fa-print"></i> In phơi vé (A4)</button>
+        <button type="button" class="btn btn-secondary" onclick="refreshSeatMap()"><i class="fa-solid fa-rotate"></i>
+          Làm mới</button>
+      </div>
+
+      <div class="seat-legend" style="margin: 0;">
+        <div class="legend-item">
+          <div class="legend-icon" style="background:#fef08a; border:1px solid #eab308;"></div> Đã thanh toán
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon" style="background:#f3e8ff; border:1px solid #c084fc;"></div> Phòng Đôi (2 Khách)
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon" style="background:#fff7ed; border:1px solid #f97316;"></div> Ghế Luồng
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon" style="background:#fecdd3; border:1px solid #f43f5e;"></div> Giữ chỗ
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon" style="background:#bbf7d0; border:1px solid #22c55e;"></div> Đã lên xe
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon" style="background:#1e293b; border:1px dashed #475569;"></div> Ghế trống
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Đặt vé / Chọn ghế -->
+    <form id="datVeForm" onsubmit="handleSave(event)">
+      <input type="hidden" id="maChuyen" required>
+      <input type="hidden" id="soGheDat" required>
+
+      <!-- Tóm tắt ghế đang chọn -->
+      <div class="selected-summary">
+        <div>Vị trí ghế đang chọn: <strong id="selectedSeatsSummaryText" style="color: var(--secondary);">Chưa chọn ghế
+            nào</strong></div>
+        <div>Số lượng: <span id="selectedSeatsCountBadge" class="badge badge-info">0 ghế</span></div>
+      </div>
+
+      <!-- Sơ đồ Ghế Động 2 Tầng Cấu Hình Tùy Chỉnh Theo Loại Xe (Song song 2 Khung) -->
+      <div class="seat-deck-container">
+        <div class="decks-side-by-side">
+          <!-- Tầng 1 / Tầng Dưới -->
+          <div class="deck-panel">
+            <div class="deck-panel-header" style="color: #f59e0b;">
+              <i class="fa-solid fa-dharmachakra" style="font-size: 1.2rem; color: #f59e0b;"></i>
+              <span>TẦNG DƯỚI (TẦNG 1) - ĐẦU XE / VÔ LĂNG</span>
+            </div>
+            <div id="seatGridDeck1" class="seat-grid-deck"></div>
+          </div>
+
+          <!-- Tầng 2 / Tầng Trên -->
+          <div id="deck2Wrapper" class="deck-panel">
+            <div class="deck-panel-header" style="color: #3b82f6;">
+              <i class="fa-solid fa-layer-group" style="color: #3b82f6;"></i>
+              <span>TẦNG TRÊN (TẦNG 2)</span>
+            </div>
+            <div id="seatGridDeck2" class="seat-grid-deck"></div>
+          </div>
+        </div>
+
+        <!-- Dãy Ghế Luồng Ngoại Lệ (+5 Khách Luồng) -->
+        <div id="deckLuongWrapper" style="margin-top: 16px;">
+          <div class="deck-header" style="color: #f59e0b; border-bottom-color: #f59e0b;">
+            <i class="fa-solid fa-chair" style="color: #f59e0b;"></i>
+            <span>DÃY GHẾ LUỒNG NGOẠI LỆ (SỨC CHỨA THÊM TỐI ĐA 5 KHÁCH LUỒNG: L01 - L05)</span>
+          </div>
+          <div id="seatGridDeckLuong" class="seat-grid-deck cols-5"></div>
+        </div>
+      </div>
+
+      <!-- Form nhập Thông tin Khách hàng khi tạo vé mới -->
+      <div
+        style="background: #1e293b; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 16px;">
+        <h4 style="margin-bottom: 12px; color: var(--primary); font-size: 0.95rem;">Nhập Thông Tin Đặt Vé Cho Ghế Đã
+          Chọn</h4>
+
+        <!-- Chọn Nằm 1 Khách hoặc 2 Khách cho Xe Phòng Đôi 24p/22p -->
+        <div id="roomTypeGroup" class="form-group" style="margin-bottom: 12px; display: none;">
+          <label style="color: #c084fc; font-weight: 700;"><i class="fa-solid fa-bed"></i> Cấu hình Phòng Đôi (Xe
+            Limousine Phòng)</label>
+          <select id="roomTypeSelect" class="form-control" onchange="updateSelectedSeatsSummary()">
+            <option value="1 khách">Phòng Đôi - Nằm 1 người</option>
+            <option value="2 khách">Phòng Đôi - Nằm 2 người</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label>Số điện thoại khách hàng (*)</label>
+            <input type="tel" id="khachHangSDT" class="form-control" placeholder="0988111222" pattern="^[0][0-9]{9}$"
+              title="Vui lòng nhập đúng 10 chữ số bắt đầu bằng 0">
+          </div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label>Họ và Tên khách hàng (*)</label>
+            <input type="text" id="tenKhachHang" class="form-control" placeholder="Nguyễn Thị Hoa">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label>Điểm đón khách (*)</label>
+            <input type="text" id="diemDon" class="form-control" value="Bến xe Miền Đông">
+          </div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label>Điểm trả khách (*)</label>
+            <input type="text" id="diemTra" class="form-control" value="Bến xe Quy Nhơn">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div class="form-group" style="margin: 0;">
+            <label>Tổng tiền vé (VNĐ)</label>
+            <input type="number" id="tongTien" class="form-control" readonly
+              style="background: #0f172a; color: #10b981; font-weight: 800;">
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label>Thanh toán</label>
+            <select id="thanhToan" class="form-control">
+              <option value="Đã thanh toán">Đã thanh toán</option>
+              <option value="Chưa thanh toán">Chưa thanh toán</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label>Trạng thái vé</label>
+            <select id="trangThaiVe" class="form-control">
+              <option value="Đã xác nhận">Đã xác nhận</option>
+              <option value="Giữ chỗ">Giữ chỗ (Chờ thanh toán)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Đóng</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check-double"></i> Xác nhận và Đặt vé</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Tờ Phơi Vé Khách Hàng (Định dạng chuyên biệt theo từng loại xe 24p/34p/36p - In A4 Dọc) -->
+<div id="phoiVeModal" class="modal">
+  <div class="modal-content" style="max-width: 1150px; width: 95%; padding: 20px;">
+    <div class="modal-header no-print" style="margin-bottom: 12px;">
+      <h3 style="color: #a78bfa;"><i class="fa-solid fa-receipt"></i> TỜ PHƠI VÉ XE CHI TIẾT - TẤT CẢ HÀNH KHÁCH</h3>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="togglePhoiViewMode('cards')"><i class="fa-solid fa-grip"></i> Sơ đồ Ô Ghế</button>
+        <button type="button" class="btn btn-secondary" onclick="togglePhoiViewMode('table')"><i class="fa-solid fa-table-list"></i> Bảng Chi Tiết</button>
+        <button type="button" class="btn btn-success" onclick="window.print()"><i class="fa-solid fa-print"></i> In Tờ Phơi Vé (A4 Dọc)</button>
+        <button type="button" class="close-btn" onclick="closePhoiVeModal()">&times;</button>
+      </div>
+    </div>
+
+    <!-- Thông tin Tổng quan Chuyến xe (Phoi Header) -->
+    <div class="phoi-header-a4"
+      style="background: #0f172a; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+      <div>
+        <div class="phoi-header-title" style="font-size: 1.1rem; font-weight: 800; color: #3b82f6;" id="phoiTuyenXe">SÀI GÒN - BÌNH ĐỊNH</div>
+        <div>Mã chuyến: <strong id="phoiMaChuyen" style="color: #f59e0b;">SG-BD-01</strong> | Xe: <strong
+            id="phoiBienSoXe" style="color: #10b981;">51B-123.45</strong> (<span id="phoiLoaiXe">Limousine 24p</span>)
+        </div>
+        <div>Khởi hành: <strong id="phoiGioDi">19:00</strong> (<span id="phoiNgayChay">2026-08-09</span>) | Đến D.Kiến:
+          <strong id="phoiGioDen">06:00</strong>
+        </div>
+        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Tài xế: <span id="phoiTaiXe">Nguyễn
+            Văn Nam</span> | Phụ xe: <span id="phoiPhuXe">Hoàng Tuấn</span></div>
+      </div>
+      <div class="phoi-header-stats"
+        style="text-align: right; display: flex; flex-direction: column; justify-content: center; border-left: 1px dashed #334155; padding-left: 16px;">
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Tổng số vé khách: <strong id="phoiTongVe"
+            style="color:#ffffff;">0/24</strong></div>
+        <div style="font-size: 0.82rem; color: #10b981;">Đã thanh toán: <strong id="phoiDaThanhToan">0</strong></div>
+        <div style="font-size: 0.82rem; color: #f59e0b;">Giữ chỗ / Chưa thu: <strong id="phoiChuaThanhToan">0</strong>
+        </div>
+        <div style="font-size: 0.82rem; color: #64748b;">Ghế trống còn lại: <strong id="phoiSoGheTrong">0</strong></div>
+      </div>
+    </div>
+
+    <!-- VIEW MODE 1: SƠ ĐỒ PHƠI VÉ DẠNG THẺ GHẾ (Sắp xếp theo loại xe 24p / 34p / 36 chỗ) -->
+    <div id="phoiCardsViewWrapper">
+      <div class="phoi-decks-wrapper" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <!-- Tầng Dưới (Tầng 1) -->
+        <div class="phoi-deck-box" style="background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <div class="phoi-deck-header"
+            style="font-weight: 800; color: #f59e0b; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px dashed #475569;">
+            <i class="fa-solid fa-dharmachakra"></i> TẦNG DƯỚI
+          </div>
+          <div id="phoiDeck1Container" class="seat-grid-deck"></div>
+        </div>
+
+        <!-- Tầng Trên (Tầng 2) -->
+        <div id="phoiDeck2Wrapper" class="phoi-deck-box"
+          style="background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <div class="phoi-deck-header"
+            style="font-weight: 800; color: #3b82f6; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px dashed #475569;">
+            <i class="fa-solid fa-layer-group"></i> TẦNG TRÊN
+          </div>
+          <div id="phoiDeck2Container" class="seat-grid-deck"></div>
+        </div>
+      </div>
+
+      <!-- Ghế Luồng Ngoại Lệ (L01 - L05) -->
+      <div class="phoi-luong-box"
+        style="background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 10px;">
+        <div class="phoi-deck-header"
+          style="font-weight: 800; color: #f97316; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed #475569;">
+          <i class="fa-solid fa-chair"></i> GHẾ LUỒNG (L01 - L05)
+        </div>
+        <div id="phoiDeckLuongContainer" class="seat-grid-deck cols-5"></div>
+      </div>
+    </div>
+
+    <!-- VIEW MODE 2: BẢNG KÊ CHI TIẾT HÀNH KHÁCH (Dạng Bảng Bán Vé Rõ Ràng) -->
+    <div id="phoiTableViewWrapper" style="display: none; margin-top: 14px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; background: #ffffff; color: #000000;"
+        border="1" cellpadding="6">
+        <thead>
+          <tr style="background: #f1f5f9; color: #0f172a;">
+            <th>STT</th>
+            <th>Mã vé</th>
+            <th>Vị trí ghế</th>
+            <th>Họ và Tên</th>
+            <th>Số điện thoại</th>
+            <th>Bến đón ➔ Bến trả</th>
+            <th>Tổng tiền</th>
+            <th>Thanh toán</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="phoiTableBody">
+          <tr>
+            <td colspan="9" style="text-align:center;">Đang tải danh sách...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footnote Chữ Ký Xác Nhận (Hiển thị khi In A4 Dọc) -->
+    <div class="phoi-footer-a4"
+      style="display: flex; justify-content: space-between; margin-top: 12px; padding-top: 6px; border-top: 1px dashed var(--border-color); text-align: center; font-size: 0.8rem;">
+      <div>
+        <strong>TÀI XẾ XUẤT BẾN</strong>
+        <div class="sig-space" style="margin-top: 28px; color: var(--text-muted); font-size: 0.72rem;">(Ký và ghi rõ họ tên)</div>
+      </div>
+      <div>
+        <strong>BAN ĐIỀU ĐỘ PHỤ TRÁCH</strong>
+        <div class="sig-space" style="margin-top: 28px; color: var(--text-muted); font-size: 0.72rem;">(Ký và ghi rõ họ tên)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Chỉnh Sửa / CRUD Chi Tiết Vé -->
+<div id="editTicketModal" class="modal">
+  <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-user-pen" style="color: var(--primary);"></i> Chỉnh Sửa Thông Tin Vé [<span
+          id="editMaVeTitle"></span>]</h3>
+      <button class="close-btn" onclick="closeEditModal()">&times;</button>
+    </div>
+    <form id="editTicketForm" onsubmit="handleSaveEdit(event)">
+      <input type="hidden" id="editMaVe">
+      <input type="hidden" id="editMaChuyen">
+
+      <div class="form-group">
+        <label>Vị trí ghế đặt</label>
+        <input type="text" id="editSoGhe" class="form-control" readonly
+          style="background:#334155; font-weight:700; color:#10b981;">
+      </div>
+
+      <div id="editRoomTypeGroup" class="form-group" style="display:none;">
+        <label style="color:#c084fc; font-weight:700;"><i class="fa-solid fa-bed"></i> Loại phòng / Khách (Xe Limousine
+          Phòng)</label>
+        <select id="editRoomTypeSelect" class="form-control" onchange="onEditRoomTypeChange()">
+          <option value="1 khách">Nằm 1 người</option>
+          <option value="2 khách">Nằm 2 người (Vé Đôi)</option>
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>Số điện thoại (*)</label>
+          <input type="tel" id="editSDT" class="form-control" required pattern="^[0][0-9]{9}$">
+        </div>
+        <div class="form-group">
+          <label>Tên khách hàng (*)</label>
+          <input type="text" id="editTenKhach" class="form-control" required>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>Điểm đón</label>
+          <input type="text" id="editDiemDon" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Điểm trả</label>
+          <input type="text" id="editDiemTra" class="form-control" required>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>Tổng tiền (VNĐ)</label>
+          <input type="number" id="editTongTien" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Thanh toán</label>
+          <select id="editThanhToan" class="form-control">
+            <option value="Đã thanh toán">Đã thanh toán</option>
+            <option value="Chưa thanh toán">Chưa thanh toán</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Trạng thái vé</label>
+        <select id="editTrangThaiVe" class="form-control">
+          <option value="Đã xác nhận">Đã xác nhận</option>
+          <option value="Giữ chỗ">Giữ chỗ</option>
+          <option value="Đã lên xe">Đã lên xe</option>
+          <option value="Đã hủy">Đã hủy</option>
+        </select>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+        <button type="button" class="btn btn-danger" onclick="deleteTicketInEdit()"><i class="fa-solid fa-trash"></i>
+          Hủy / Xóa vé</button>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Hủy</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu Cập Nhật</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Xem & In Vé QR -->
+<div id="qrModal" class="modal">
+  <div class="modal-content" style="max-width: 440px; background: transparent; border: none; box-shadow: none;">
+    <div class="qr-ticket-card" id="printableTicket">
+      <h3 style="color: #3b82f6; margin-bottom: 4px; font-weight: 800;">VÉ XE ĐIỆN TỬ</h3>
+      <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 12px;">Tuyến: <strong id="ticketTuyen">Sài Gòn - Bình
+          Định</strong></p>
+
+      <div style="margin: 16px 0;">
+        <img id="ticketQRImage" src="" alt="Mã QR Vé"
+          style="width: 190px; height: 190px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 4px;">
+      </div>
+
+      <h4 id="ticketMaVe" style="letter-spacing: 2px; color: #0f172a; margin-bottom: 12px; font-size: 1.1rem;">
+        VE-20260809-1234</h4>
+
+      <div
+        style="text-align: left; font-size: 0.88rem; line-height: 1.7; border-top: 1px dashed #cbd5e1; padding-top: 12px;">
+        <div><strong>Hành khách:</strong> <span id="ticketKhach">Nguyễn Văn A</span></div>
+        <div><strong>Số điện thoại:</strong> <span id="ticketSDT">0901234567</span></div>
+        <div><strong>Vị trí ghế:</strong> <strong style="color: #2563eb;" id="ticketGhe">P01</strong></div>
+        <div><strong>Khởi hành:</strong> <span id="ticketKhoiHanh">19:00 - 2026-08-09</span></div>
+        <div><strong>Biển số xe:</strong> <span id="ticketXe">51B-123.45</span></div>
+        <div><strong>Điểm đón:</strong> <span id="ticketDon">Bến xe Miền Đông</span></div>
+        <div><strong>Điểm trả:</strong> <span id="ticketTra">Bến xe Quy Nhơn</span></div>
+        <div><strong>Trạng thái vé:</strong> <span id="ticketStatusBadge" class="badge badge-success">Đã xác nhận</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; gap: 8px; justify-content: center;" class="no-print">
+        <button class="btn btn-secondary" onclick="closeQRModal()">Đóng</button>
+        <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> In Vé Điện
+          Tử</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let masterDataCache = null;
+  let datVeCache = [];
+  let availableTripsList = [];
+  let selectedTripObj = null;
+  let selectedSeats = [];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const tomorrowObj = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
+    const tomorrowStr = tomorrowObj.toISOString().split('T')[0];
+
+    const dateInput = document.getElementById('filterNgayChay');
+    dateInput.value = todayStr;
+    dateInput.setAttribute('min', todayStr);
+
+    document.getElementById('historyFromDate').value = todayStr;
+    document.getElementById('historyToDate').value = tomorrowStr;
+
+    loadAllData();
+  });
+
+  function setHistoryPreset(preset) {
+    const todayObj = new Date();
+    const todayStr = todayObj.toISOString().split('T')[0];
+
+    if (preset === 'todayTomorrow') {
+      const tomorrowObj = new Date(todayObj.getTime() + 24 * 60 * 60 * 1000);
+      document.getElementById('historyFromDate').value = todayStr;
+      document.getElementById('historyToDate').value = tomorrowObj.toISOString().split('T')[0];
+    } else if (preset === 'all') {
+      document.getElementById('historyFromDate').value = '';
+      document.getElementById('historyToDate').value = '';
+    }
+    filterHistoryTable();
+  }
+
+  function loadAllData() {
+    google.script.run
+      .withSuccessHandler(master => {
+        masterDataCache = master;
+
+        const selectTuyen = document.getElementById('filterMaTuyen');
+        selectTuyen.innerHTML = '<option value="">Tất cả các tuyến</option>' + master.tuyenXe.map(t => `
+          <option value="${t['Mã tuyến']}">${t['Tên tuyến']}</option>
+        `).join('');
+
+        datVeCache = master.datVe || [];
+        filterHistoryTable();
+        onSearchSubmit();
+
+        if (selectedTripObj) {
+          renderDynamicSeatMap(selectedTripObj);
+        }
+      })
+      .getAllMasterData();
+  }
+
+  function onSearchSubmit() {
+    if (!masterDataCache) return;
+
+    const ngayChay = document.getElementById('filterNgayChay').value;
+    const maTuyen = document.getElementById('filterMaTuyen').value;
+    const searchKey = document.getElementById('filterSearchKey').value.toLowerCase().trim();
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    if (ngayChay < todayStr) {
+      alert('Vui lòng chọn ngày từ thời điểm hiện tại trở đi!');
+      document.getElementById('filterNgayChay').value = todayStr;
+      return;
+    }
+
+    availableTripsList = masterDataCache.lichChay.filter(lc => {
+      const isNotCancelled = lc['Trạng thái chuyến'] !== 'Hủy';
+      const isFutureOrToday = String(lc['Ngày chạy']) >= ngayChay;
+      const isMatchingTuyen = !maTuyen || String(lc['Mã tuyến']) === String(maTuyen);
+      const isMatchingKey = !searchKey || String(lc['Mã chuyến']).toLowerCase().includes(searchKey) || String(lc['Biển số xe']).toLowerCase().includes(searchKey);
+
+      return isNotCancelled && isFutureOrToday && isMatchingTuyen && isMatchingKey;
+    });
+
+    renderTripCards(availableTripsList);
+  }
+
+  function renderTripCards(trips) {
+    document.getElementById('countChuyenXe').innerText = trips.length;
+    const container = document.getElementById('tripCardsList');
+
+    if (trips.length === 0) {
+      container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">Không tìm thấy chuyến xe phù hợp cho ngày đã chọn</div>';
+      return;
+    }
+
+    container.innerHTML = trips.map(t => {
+      const tongGhe = Number(t['Tổng số ghế']) || 34;
+      const gheTrong = Number(t['Số ghế trống']) || 0;
+      const giaVe = Number(t['Giá vé chuẩn']) || 350000;
+      const giaVeFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(giaVe);
+      const gioDi = cleanTime(t['Giờ xuất bến']);
+      const gioDen = t['Giờ đến dự kiến'] || calculateArrivalTime(gioDi, 11);
+
+      return `
+        <div class="trip-card">
+          <div>
+            <div class="trip-header">
+              <strong style="color: var(--primary); font-size: 0.95rem;">${t['Mã chuyến']}</strong>
+              <span class="badge badge-info">${t['Loại xe']}</span>
+            </div>
+
+            <div style="font-weight: 700; font-size: 1rem;">${t['Tên tuyến']}</div>
+
+            <div class="trip-time-box">
+              <div class="trip-time">${gioDi}</div>
+              <div style="color: var(--text-muted); font-size: 0.8rem;"><i class="fa-solid fa-arrow-right"></i></div>
+              <div class="trip-time" style="color: #94a3b8;">${gioDen}</div>
+              <div class="trip-duration">11h di chuyển</div>
+            </div>
+
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+              <i class="fa-solid fa-bus"></i> Xe: <strong>${t['Biển số xe']}</strong> | TX: ${t['Tên tài xế'] || 'Đang phân công'}
+            </div>
+          </div>
+
+          <div class="trip-footer" style="flex-direction: column; gap: 10px; align-items: stretch;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div class="trip-price">${giaVeFormatted}</div>
+              <div style="font-size: 0.78rem; color: #10b981; font-weight: 700;">Còn ${gheTrong} chỗ trống (+5 luồng)</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-primary" style="flex: 1; font-weight: 700; font-size: 0.82rem; padding: 7px 8px;" onclick="openBookingModal('${t['Mã chuyến']}')">
+                <i class="fa-solid fa-chair"></i> Chọn Chỗ / Đặt Vé
+              </button>
+              <button class="btn" style="flex: 1; font-weight: 700; font-size: 0.82rem; padding: 7px 8px; background: #8b5cf6; color: white; border: none;" onclick="openPhoiVeModal('${t['Mã chuyến']}')">
+                <i class="fa-solid fa-file-invoice"></i> Tờ Phơi Vé (Chi Tiết)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function cleanTime(tStr) {
+    if (!tStr) return '19:00';
+    let s = String(tStr).trim();
+    const m = s.match(/\d{2}:\d{2}/);
+    return m ? m[0] : s;
+  }
+
+  function calculateArrivalTime(gioDiStr, hoursToAdd) {
+    let cleanT = cleanTime(gioDiStr);
+    let [h, m] = cleanT.split(':').map(Number);
+    if (isNaN(h)) h = 19;
+    if (isNaN(m)) m = 0;
+    let totalH = h + hoursToAdd;
+    let nextDayFlag = totalH >= 24;
+    let newH = totalH % 24;
+    return `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}` + (nextDayFlag ? ' (Hôm sau)' : '');
+  }
+
+  function openBookingModal(maChuyen) {
+    const chuyen = availableTripsList.find(c => c['Mã chuyến'] === maChuyen) || masterDataCache.lichChay.find(c => c['Mã chuyến'] === maChuyen);
+    if (!chuyen) return;
+
+    selectedTripObj = chuyen;
+    selectedSeats = [];
+
+    document.getElementById('datVeForm').reset();
+    document.getElementById('maChuyen').value = chuyen['Mã chuyến'];
+
+    document.getElementById('hdrLoaiXe').innerText = chuyen['Loại xe'];
+    document.getElementById('hdrBienSo').innerText = chuyen['Biển số xe'];
+    document.getElementById('hdrGioXuatBen').innerText = cleanTime(chuyen['Giờ xuất bến']);
+    document.getElementById('hdrGioDen').innerText = chuyen['Giờ đến dự kiến'] || calculateArrivalTime(chuyen['Giờ xuất bến'], 11);
+    document.getElementById('hdrTaiXe').innerText = `${chuyen['Tên tài xế'] || 'Tài xế'} (${chuyen['SĐT tài xế'] || 'Hotline'})`;
+    document.getElementById('hdrPhuXe').innerText = `${chuyen['Tên phụ xe'] || 'Phụ xe'} (${chuyen['SĐT phụ xe'] || 'Hotline'})`;
+    document.getElementById('hdrGhiChu').innerText = chuyen['Ghi chú bảo dưỡng'] || chuyen['Ghi chú'] || 'Xe đã kiểm định an toàn';
+
+    const xeObj = (masterDataCache.xe || []).find(x => String(x['Biển số xe']) === String(chuyen['Biển số xe'])) || {};
+    const loaiXe = chuyen['Loại xe'] || '';
+    const isDouble = (xeObj['Phòng đôi'] === 'Có') || loaiXe.includes('24');
+
+    const basePrice = Number(chuyen['Giá vé chuẩn']) || 350000;
+    const doublePrice = basePrice * 1.8;
+    const roomSelect = document.getElementById('roomTypeSelect');
+    if (roomSelect && roomSelect.options.length >= 2) {
+      roomSelect.options[0].text = `Phòng Đôi - Nằm 1 người (${new Intl.NumberFormat('vi-VN').format(basePrice)}đ)`;
+      roomSelect.options[1].text = `Phòng Đôi - Nằm 2 người (${new Intl.NumberFormat('vi-VN').format(doublePrice)}đ)`;
+    }
+
+    const roomGrp = document.getElementById('roomTypeGroup');
+    if (isDouble) {
+      roomGrp.style.display = 'block';
+    } else {
+      roomGrp.style.display = 'none';
+    }
+
+    updateSelectedSeatsSummary();
+    renderDynamicSeatMap(chuyen);
+    document.getElementById('datVeModal').style.display = 'flex';
+  }
+
+  function buildDeckLists(tongSoGhe, loaiXe, numCols) {
+    const deck1List = [];
+    const deck2List = [];
+
+    const nPerDeck = Math.ceil(tongSoGhe / 2);
+    const dayLabels = (numCols === 2) ? ['A', 'B'] : ['A', 'B', 'C'];
+    const dayCounts = calculateDayCountsJS(nPerDeck, dayLabels.length);
+    const maxRow = Math.max(...dayCounts);
+
+    for (let r = 1; r <= maxRow; r++) {
+      dayLabels.forEach((d, idx) => {
+        if (r <= dayCounts[idx] && deck1List.length < nPerDeck) {
+          deck1List.push(`${d}D${String(r).padStart(2, '0')}`);
+        }
+      });
+    }
+
+    for (let r = 1; r <= maxRow; r++) {
+      dayLabels.forEach((d, idx) => {
+        if (r <= dayCounts[idx] && deck2List.length < (tongSoGhe - nPerDeck)) {
+          deck2List.push(`${d}T${String(r).padStart(2, '0')}`);
+        }
+      });
+    }
+
+    return { deck1List, deck2List };
+  }
+
+  function calculateDayCountsJS(totalDeckSeats, numDays) {
+    if (numDays === 2) {
+      const half = Math.ceil(totalDeckSeats / 2);
+      return [half, totalDeckSeats - half];
+    }
+    if (totalDeckSeats === 16) return [5, 6, 5];
+    if (totalDeckSeats === 17) return [6, 5, 6];
+    if (totalDeckSeats === 18) return [6, 6, 6];
+    if (totalDeckSeats === 22) return [7, 8, 7];
+
+    const base = Math.floor(totalDeckSeats / 3);
+    const rem = totalDeckSeats % 3;
+    return [base + (rem >= 1 ? 1 : 0), base + (rem === 2 ? 1 : 0), base];
+  }
+
+  function renderDynamicSeatMap(chuyen) {
+    const tongSoGhe = Number(chuyen['Tổng số ghế']) || 34;
+    const loaiXe = chuyen['Loại xe'] || 'Limousine 34 phòng';
+    const xeObj = (masterDataCache.xe || []).find(x => String(x['Biển số xe']) === String(chuyen['Biển số xe'])) || {};
+    const numCols = Number(xeObj['Số dãy ghế']) || (loaiXe.includes('24') || loaiXe.includes('22') ? 2 : 3);
+    const numGheLuong = typeof xeObj['Số ghế luồng'] !== 'undefined' ? Number(xeObj['Số ghế luồng']) : 5;
+
+    const tripTickets = datVeCache.filter(dv => String(dv['Mã chuyến']) === String(chuyen['Mã chuyến']) && dv['Trạng thái vé'] !== 'Đã hủy');
+    const seatTicketMap = {};
+    let paidCount = 0;
+    let reservedCount = 0;
+
+    tripTickets.forEach(t => {
+      const seats = String(t['Số ghế đặt'] || '').split(',').map(s => s.trim()).filter(s => s !== '');
+      seats.forEach(s => { seatTicketMap[s] = t; });
+
+      if (t['Trạng thái vé'] === 'Giữ chỗ' || t['Thanh toán'] === 'Chưa thanh toán') {
+        reservedCount += Number(t['Số lượng ghế']) || 1;
+      } else {
+        paidCount += Number(t['Số lượng ghế']) || 1;
+      }
+    });
+
+    const emptyCount = Math.max(0, tongSoGhe - (paidCount + reservedCount));
+    const filledPercent = Math.round(((paidCount + reservedCount) / tongSoGhe) * 100);
+
+    document.getElementById('statFilledText').innerText = `${paidCount + reservedCount}/${tongSoGhe} (${filledPercent}%)`;
+    document.getElementById('statPaidCount').innerText = paidCount;
+    document.getElementById('statReservedCount').innerText = reservedCount;
+    document.getElementById('statEmptyCount').innerText = emptyCount;
+
+    document.getElementById('barPaid').style.width = `${Math.round((paidCount / tongSoGhe) * 100)}%`;
+    document.getElementById('barReserved').style.width = `${Math.round((reservedCount / tongSoGhe) * 100)}%`;
+
+    const deck1Container = document.getElementById('seatGridDeck1');
+    const deck2Container = document.getElementById('seatGridDeck2');
+    const deckLuongContainer = document.getElementById('seatGridDeckLuong');
+
+    const { deck1List, deck2List } = buildDeckLists(tongSoGhe, loaiXe, numCols);
+
+    deck1Container.className = `seat-grid-deck cols-${numCols}`;
+    deck2Container.className = `seat-grid-deck cols-${numCols}`;
+
+    deck1Container.innerHTML = deck1List.map((seat, idx) => renderSeatCardItem(seat, idx + 1, seatTicketMap[seat])).join('');
+    deck2Container.innerHTML = deck2List.map((seat, idx) => renderSeatCardItem(seat, deck1List.length + idx + 1, seatTicketMap[seat])).join('');
+
+    const luongSeats = [];
+    for (let i = 1; i <= numGheLuong; i++) {
+      luongSeats.push('L' + String(i).padStart(2, '0'));
+    }
+    deckLuongContainer.innerHTML = luongSeats.map((seat, idx) => renderSeatCardItem(seat, idx + 1, seatTicketMap[seat])).join('');
+  }
+
+  function togglePhoiViewMode(mode) {
+    const cardsWrapper = document.getElementById('phoiCardsViewWrapper');
+    const tableWrapper = document.getElementById('phoiTableViewWrapper');
+
+    if (mode === 'table') {
+      cardsWrapper.style.display = 'none';
+      tableWrapper.style.display = 'block';
+    } else {
+      cardsWrapper.style.display = 'block';
+      tableWrapper.style.display = 'none';
+    }
+  }
+
+  function printPhoiFromBookingModal() {
+    if (!selectedTripObj) return;
+    openPhoiVeModal(selectedTripObj['Mã chuyến']);
+    setTimeout(() => {
+      window.print();
+    }, 250);
+  }
+
+  function openPhoiVeModal(maChuyen) {
+    if (!masterDataCache) {
+      alert('Dữ liệu hệ thống đang tải, vui lòng chờ 1-2 giây rồi thử lại!');
+      return;
+    }
+    const chuyen = (availableTripsList || []).find(c => String(c['Mã chuyến']) === String(maChuyen)) ||
+                   (masterDataCache.lichChay || []).find(c => String(c['Mã chuyến']) === String(maChuyen));
+    if (!chuyen) {
+      alert('Không tìm thấy chuyến xe có mã [' + maChuyen + ']!');
+      return;
+    }
+
+    selectedTripObj = chuyen;
+
+    document.getElementById('phoiTuyenXe').innerText = chuyen['Tên tuyến'] || 'SÀI GÒN - BÌNH ĐỊNH';
+    document.getElementById('phoiMaChuyen').innerText = chuyen['Mã chuyến'];
+    document.getElementById('phoiBienSoXe').innerText = chuyen['Biển số xe'];
+    document.getElementById('phoiLoaiXe').innerText = chuyen['Loại xe'];
+    document.getElementById('phoiGioDi').innerText = cleanTime(chuyen['Giờ xuất bến']);
+    document.getElementById('phoiNgayChay').innerText = cleanDate(chuyen['Ngày chạy']);
+    document.getElementById('phoiGioDen').innerText = chuyen['Giờ đến dự kiến'] || calculateArrivalTime(chuyen['Giờ xuất bến'], 11);
+    document.getElementById('phoiTaiXe').innerText = `${chuyen['Tên tài xế'] || 'Tài xế'} (${chuyen['SĐT tài xế'] || 'Hotline'})`;
+    document.getElementById('phoiPhuXe').innerText = `${chuyen['Tên phụ xe'] || 'Phụ xe'} (${chuyen['SĐT phụ xe'] || 'Hotline'})`;
+
+    const tongSoGhe = Number(chuyen['Tổng số ghế']) || 34;
+    const loaiXe = chuyen['Loại xe'] || 'Limousine 34 phòng';
+    const xeObj = (masterDataCache.xe || []).find(x => String(x['Biển số xe']) === String(chuyen['Biển số xe'])) || {};
+    const numCols = Number(xeObj['Số dãy ghế']) || (loaiXe.includes('24') || loaiXe.includes('22') ? 2 : 3);
+    const numGheLuong = typeof xeObj['Số ghế luồng'] !== 'undefined' ? Number(xeObj['Số ghế luồng']) : 5;
+
+    const tripTickets = datVeCache.filter(dv => String(dv['Mã chuyến']) === String(chuyen['Mã chuyến']) && dv['Trạng thái vé'] !== 'Đã hủy');
+    const seatTicketMap = {};
+    let paidCount = 0;
+    let reservedCount = 0;
+
+    tripTickets.forEach(t => {
+      const seats = String(t['Số ghế đặt'] || '').split(',').map(s => s.trim()).filter(s => s !== '');
+      seats.forEach(s => { seatTicketMap[s] = t; });
+      if (t['Trạng thái vé'] === 'Giữ chỗ' || t['Thanh toán'] === 'Chưa thanh toán') {
+        reservedCount += Number(t['Số lượng ghế']) || 1;
+      } else {
+        paidCount += Number(t['Số lượng ghế']) || 1;
+      }
+    });
+
+    const emptyCount = Math.max(0, tongSoGhe - (paidCount + reservedCount));
+
+    document.getElementById('phoiTongVe').innerText = `${paidCount + reservedCount}/${tongSoGhe}`;
+    document.getElementById('phoiDaThanhToan').innerText = paidCount;
+    document.getElementById('phoiChuaThanhToan').innerText = reservedCount;
+    document.getElementById('phoiSoGheTrong').innerText = emptyCount;
+
+    const { deck1List, deck2List } = buildDeckLists(tongSoGhe, loaiXe, numCols);
+
+    const d1Container = document.getElementById('phoiDeck1Container');
+    const d2Container = document.getElementById('phoiDeck2Container');
+    const dLuongContainer = document.getElementById('phoiDeckLuongContainer');
+    const cardsWrapper = document.getElementById('phoiCardsViewWrapper');
+
+    if (loaiXe.includes('24') || loaiXe.includes('22')) {
+      cardsWrapper.className = 'phoi-layout-24p';
+    } else if (loaiXe.includes('36')) {
+      cardsWrapper.className = 'phoi-layout-36p';
+    } else {
+      cardsWrapper.className = 'phoi-layout-34p';
+    }
+
+    d1Container.className = `seat-grid-deck cols-${numCols}`;
+    d2Container.className = `seat-grid-deck cols-${numCols}`;
+
+    d1Container.innerHTML = deck1List.map((seat, idx) => renderPhoiCardItem(seat, idx + 1, seatTicketMap[seat])).join('');
+    d2Container.innerHTML = deck2List.map((seat, idx) => renderPhoiCardItem(seat, deck1List.length + idx + 1, seatTicketMap[seat])).join('');
+
+    const luongSeats = [];
+    for (let i = 1; i <= numGheLuong; i++) {
+      luongSeats.push('L' + String(i).padStart(2, '0'));
+    }
+    dLuongContainer.innerHTML = luongSeats.map((seat, idx) => renderPhoiCardItem(seat, idx + 1, seatTicketMap[seat])).join('');
+
+    const phoiTbody = document.getElementById('phoiTableBody');
+    if (tripTickets.length === 0) {
+      phoiTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:12px;">Chưa có hành khách nào đặt vé cho chuyến này</td></tr>';
+    } else {
+      phoiTbody.innerHTML = tripTickets.map((t, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><strong>${t['Mã vé']}</strong></td>
+          <td><strong style="color:#2563eb;">${t['Số ghế đặt']}</strong></td>
+          <td><strong>${t['Tên khách hàng']}</strong></td>
+          <td>${t['Khách hàng']}</td>
+          <td>${t['Điểm đón']} ➔ ${t['Điểm trả']}</td>
+          <td><strong style="color:#059669;">${new Intl.NumberFormat('vi-VN').format(t['Tổng tiền'] || 0)}đ</strong></td>
+          <td>${t['Thanh toán']}</td>
+          <td>${t['Trạng thái vé']}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('phoiVeModal').style.display = 'flex';
+  }
+
+  function closePhoiVeModal() {
+    document.getElementById('phoiVeModal').style.display = 'none';
+  }
+
+  function quickBookSeatFromPhoi(seat) {
+    closePhoiVeModal();
+    if (selectedTripObj) {
+      openBookingModal(selectedTripObj['Mã chuyến']);
+      if (!selectedSeats.includes(seat)) {
+        selectedSeats.push(seat);
+        updateSelectedSeatsSummary();
+        renderDynamicSeatMap(selectedTripObj);
+      }
+    }
+  }
+
+  function formatShortPrice(num) {
+    if (!num || isNaN(num) || num <= 0) return '';
+    num = Number(num);
+    if (num >= 1000) {
+      const inK = num / 1000;
+      if (inK >= 1000) {
+        return inK.toLocaleString('vi-VN') + 'k';
+      }
+      return (inK % 1 === 0 ? inK : inK.toLocaleString('vi-VN')) + 'k';
+    }
+    return num.toString();
+  }
+
+  function renderPhoiCardItem(seat, index, ticket) {
+    const isAisle = seat.startsWith('L');
+    const defaultUnitPrice = selectedTripObj ? (Number(selectedTripObj['Giá vé chuẩn']) || 350000) : 350000;
+
+    if (!ticket) {
+      const shortPrice = formatShortPrice(defaultUnitPrice);
+      return `
+        <div class="seat-card empty ${isAisle ? 'aisle-seat' : ''}" onclick="quickBookSeatFromPhoi('${seat}')" title="Ghế trống [${seat}] - Click để đặt vé nhanh">
+          <div class="seat-card-header">
+            <strong class="seat-code">${seat}</strong>
+            <span class="seat-price empty-price">${shortPrice}</span>
+          </div>
+          <div class="seat-card-body empty-body">
+            <div class="seat-loc-line">đón: </div>
+            <div class="seat-loc-line">trả: </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const stVe = ticket['Trạng thái vé'] || 'Đã xác nhận';
+    const thanhToan = ticket['Thanh toán'] || 'Đã thanh toán';
+    const isDoubleRoom = ticket['Loại phòng'] === '2 khách' || String(ticket['Số ghế đặt']).includes('2 khách');
+
+    let cardClass = 'paid';
+    if (stVe === 'Giữ chỗ' || thanhToan === 'Chưa thanh toán') {
+      cardClass = 'reserved';
+    } else if (stVe === 'Đã lên xe') {
+      cardClass = 'boarded';
+    } else if (isDoubleRoom) {
+      cardClass = 'double-room';
+    } else if (isAisle) {
+      cardClass = 'aisle-seat';
+    }
+
+    const seatCount = Number(ticket['Số lượng ghế']) || 1;
+    const unitPrice = (Number(ticket['Tổng tiền']) || 0) / seatCount;
+    const priceToUse = unitPrice > 0 ? unitPrice : defaultUnitPrice;
+    const shortPrice = formatShortPrice(priceToUse);
+
+    const tenKhach = ticket['Tên khách hàng'] || 'Khách lẻ';
+    const sdt = ticket['Khách hàng'] || '';
+    const don = ticket['Điểm đón'] || '';
+    const tra = ticket['Điểm trả'] || '';
+
+    return `
+      <div class="seat-card ${cardClass}" onclick="openEditTicketModal('${ticket['Mã vé']}')" title="Click để chỉnh sửa vé ${ticket['Mã vé']}">
+        <div class="seat-card-header">
+          <strong class="seat-code">${seat}</strong>
+          <span class="seat-price">${shortPrice}</span>
+        </div>
+        <div class="seat-card-body">
+          <div class="seat-customer-info" title="${tenKhach} ${sdt}">
+            <span class="cust-name">${tenKhach}</span>
+            <span class="cust-sdt">${sdt}</span>
+          </div>
+          <div class="seat-loc-line" title="đón: ${don}">đón: ${don}</div>
+          <div class="seat-loc-line" title="trả: ${tra}">trả: ${tra}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSeatCardItem(seat, index, ticket) {
+    const isSelected = selectedSeats.includes(seat);
+    const defaultUnitPrice = selectedTripObj ? (Number(selectedTripObj['Giá vé chuẩn']) || 350000) : 350000;
+    const shortBasePrice = formatShortPrice(defaultUnitPrice);
+
+    if (isSelected) {
+      return `
+        <div class="seat-card selected-item" onclick="toggleSeat('${seat}')">
+          <div class="seat-card-top">
+            <span class="seat-code" style="font-size: 0.85rem; font-weight: 800;">${seat}</span>
+            <span class="badge badge-success" style="font-size: 0.6rem;">✓ Đang chọn</span>
+          </div>
+          <div style="font-size:0.75rem; text-align:center; margin-top: auto; padding-bottom: 2px;">Click bỏ chọn</div>
+        </div>
+      `;
+    }
+
+    if (!ticket) {
+      const isAisle = seat.startsWith('L');
+      return `
+        <div class="seat-card empty ${isAisle ? 'aisle-seat' : ''}" onclick="toggleSeat('${seat}')" title="${isAisle ? 'Ghế luồng ngoại lệ' : 'Ghế trống'} - Click để đặt vé">
+          <div class="seat-card-top" style="width:100%;">
+            <span class="seat-code" style="font-weight: 800; font-size: 0.85rem; color: #94a3b8;">${seat}</span>
+            ${isAisle ? '<span class="orange-badge">Luồng</span>' : `<span class="seat-price empty-price" style="font-size: 0.72rem; color: #94a3b8;">${shortBasePrice}</span>`}
+          </div>
+          <div style="font-size:0.65rem; color:#64748b; text-align:center; margin-top: auto;">Trống</div>
+        </div>
+      `;
+    }
+
+    let cardClass = 'paid';
+    const isDoubleRoom = ticket['Loại phòng'] === '2 khách' || String(ticket['Số ghế đặt']).includes('2 khách');
+    const isAisle = seat.startsWith('L');
+
+    if (isDoubleRoom) {
+      cardClass = 'double-room';
+    } else if (isAisle) {
+      cardClass = 'aisle-seat';
+    } else if (ticket['Trạng thái vé'] === 'Giữ chỗ' || ticket['Thanh toán'] === 'Chưa thanh toán') {
+      cardClass = 'reserved';
+    } else if (ticket['Trạng thái vé'] === 'Đã lên xe') {
+      cardClass = 'boarded';
+    }
+
+    const seatCount = Number(ticket['Số lượng ghế']) || 1;
+    const unitPrice = (Number(ticket['Tổng tiền']) || 0) / seatCount;
+    const priceToUse = unitPrice > 0 ? unitPrice : defaultUnitPrice;
+    const priceFormatted = new Intl.NumberFormat('vi-VN').format(priceToUse) + 'đ';
+
+    const tenKhach = ticket['Tên khách hàng'] || 'Khách lẻ';
+    const sdt = ticket['Khách hàng'] || '';
+    const don = ticket['Điểm đón'] || 'Bến đón';
+    const tra = ticket['Điểm trả'] || 'Bến trả';
+
+    return `
+      <div class="seat-card ${cardClass}" onclick="toggleSeat('${seat}')">
+        <div>
+          <div class="seat-card-top">
+            <strong class="seat-code" style="font-size: 0.85rem;">${seat}</strong>
+            ${isDoubleRoom ? '<span class="purple-badge">Phòng 2 Khách</span>' : (isAisle ? '<span class="orange-badge">Ghế Luồng</span>' : `<span class="index-badge">${index}</span>`)}
+          </div>
+
+          <div style="font-size: 0.78rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 1px 0;" title="${tenKhach} ${sdt}">
+            ${tenKhach} &nbsp;<span style="font-weight: 700; font-size: 0.72rem; color: #1e3a8a;">${sdt}</span>
+          </div>
+          <div style="font-size: 0.68rem; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="Đón : ${don}">
+            Đón : ${don}
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 1px; margin-top: 1px;">
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; color: #0f172a;" title="Trả : ${tra}">
+              Trả : ${tra}
+            </span>
+            <strong style="font-size: 0.72rem; color: #047857; font-weight: 800;">${priceFormatted}</strong>
+          </div>
+        </div>
+
+        <div class="seat-card-actions" style="display: flex; gap: 4px; justify-content: flex-end; margin-top: 2px;">
+          <button type="button" class="action-icon-btn" onclick="openEditTicketModal('${ticket['Mã vé']}', event)" title="Chỉnh sửa vé">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </button>
+          <button type="button" class="action-icon-btn" onclick="viewTicket('${ticket['Mã vé']}'); event.stopPropagation();" title="Xem mã QR vé">
+            <i class="fa-solid fa-qrcode"></i>
+          </button>
+          <button type="button" class="action-icon-btn" onclick="cancelTicket('${ticket['Mã vé']}'); event.stopPropagation();" title="Hủy vé">
+            <i class="fa-solid fa-ban"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleSeat(seat) {
+    const isBookedByOther = datVeCache.some(dv =>
+      String(dv['Mã chuyến']) === String(selectedTripObj['Mã chuyến']) &&
+      dv['Trạng thái vé'] !== 'Đã hủy' &&
+      String(dv['Số ghế đặt'] || '').split(',').map(s => s.trim()).includes(seat)
+    );
+
+    if (isBookedByOther && !selectedSeats.includes(seat)) {
+      alert(`Ghế [${seat}] đã được hành khách khác đặt! Vui lòng dùng nút Chỉnh sửa ✏️ trên thẻ ghế nếu muốn cập nhật thông tin.`);
+      return;
+    }
+
+    if (selectedSeats.includes(seat)) {
+      selectedSeats = selectedSeats.filter(s => s !== seat);
+    } else {
+      selectedSeats.push(seat);
+    }
+
+    updateSelectedSeatsSummary();
+    renderDynamicSeatMap(selectedTripObj);
+  }
+
+  function updateSelectedSeatsSummary() {
+    document.getElementById('soGheDat').value = selectedSeats.join(', ');
+    document.getElementById('selectedSeatsSummaryText').innerText = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Chưa chọn ghế nào';
+    document.getElementById('selectedSeatsCountBadge').innerText = `${selectedSeats.length} ghế`;
+
+    const basePrice = selectedTripObj ? (Number(selectedTripObj['Giá vé chuẩn']) || 350000) : 350000;
+    const roomSelect = document.getElementById('roomTypeSelect');
+    const roomType = roomSelect ? roomSelect.value : '1 khách';
+    const unitPrice = (roomType === '2 khách') ? (basePrice * 1.8) : basePrice;
+
+    document.getElementById('tongTien').value = selectedSeats.length * unitPrice;
+  }
+
+  function onEditRoomTypeChange() {
+    const roomType = document.getElementById('editRoomTypeSelect').value;
+    const seatsStr = document.getElementById('editSoGhe').value || '';
+    const seatCount = seatsStr.split(',').filter(s => s.trim() !== '').length || 1;
+    const basePrice = selectedTripObj ? (Number(selectedTripObj['Giá vé chuẩn']) || 350000) : 350000;
+    const unitPrice = (roomType === '2 khách') ? (basePrice * 1.8) : basePrice;
+    document.getElementById('editTongTien').value = seatCount * unitPrice;
+  }
+
+  function filterHistoryTable() {
+    if (!datVeCache) return;
+    const fromDate = document.getElementById('historyFromDate').value;
+    const toDate = document.getElementById('historyToDate').value;
+    const searchKey = document.getElementById('historySearchInput').value.toLowerCase().trim();
+    const statusKey = document.getElementById('historyStatusFilter').value;
+
+    let filtered = datVeCache.filter(r => {
+      const ngayChay = cleanDate(r['Ngày chạy']);
+
+      const matchFrom = !fromDate || !ngayChay || ngayChay >= fromDate;
+      const matchTo = !toDate || !ngayChay || ngayChay <= toDate;
+      const matchSearch = !searchKey ||
+        String(r['Mã vé']).toLowerCase().includes(searchKey) ||
+        String(r['Khách hàng']).toLowerCase().includes(searchKey) ||
+        String(r['Tên khách hàng']).toLowerCase().includes(searchKey);
+      const matchStatus = !statusKey || String(r['Trạng thái vé']) === statusKey;
+
+      return matchFrom && matchTo && matchSearch && matchStatus;
+    });
+
+    // Ưu tiên đưa VÉ MỚI NHẤT LÊN ĐẦU BẢNG (Sort by Thời gian đặt / Mã vé giảm dần)
+    filtered.sort((a, b) => {
+      const timeA = String(a['Thời gian đặt'] || a['Mã vé'] || '');
+      const timeB = String(b['Thời gian đặt'] || b['Mã vé'] || '');
+      return timeB.localeCompare(timeA);
+    });
+
+    renderTable(filtered);
+  }
+
+  function cleanDate(dStr) {
+    if (!dStr) return '';
+    let s = String(dStr).trim();
+    if (s.includes('1899-12-30')) return '';
+    return s.split(' ')[0].split('T')[0];
+  }
+
+  function renderTable(list) {
+    const tbody = document.getElementById('datVeTableBody');
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">Không tìm thấy vé nào trong khoảng thời gian đã chọn</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => {
+      let badgeClass = 'badge-success';
+      if (r['Trạng thái vé'] === 'Giữ chỗ') badgeClass = 'badge-warning';
+      if (r['Trạng thái vé'] === 'Đã lên xe') badgeClass = 'badge-info';
+      if (r['Trạng thái vé'] === 'Đã hủy') badgeClass = 'badge-danger';
+
+      const isDouble = r['Loại phòng'] === '2 khách';
+      const tenTuyen = r['Tên tuyến'] || 'Sài Gòn - Bình Định';
+      const thoiGianDat = r['Thời gian đặt'] || '';
+
+      return `
+        <tr>
+          <td>
+            <a href="javascript:void(0)" onclick="viewTicket('${r['Mã vé']}')" style="color: #3b82f6; font-weight: 700;">${r['Mã vé']}</a>
+            ${thoiGianDat ? `<br><small style="color:var(--text-muted); font-size:0.72rem;"><i class="fa-regular fa-clock"></i> ${thoiGianDat}</small>` : ''}
+          </td>
+          <td>${tenTuyen}<br><small style="color:#f59e0b;">${cleanDate(r['Ngày chạy'])} ${cleanTime(r['Giờ xuất bến'])}</small></td>
+          <td><strong>${r['Tên khách hàng'] || r['Khách hàng']}</strong><br><small style="color:var(--text-muted);">${r['Khách hàng']}</small></td>
+          <td><strong style="color: #10b981;">${r['Số ghế đặt']}</strong> ${isDouble ? '<span class="purple-badge">Phòng 2 Khách</span>' : ''} (${r['Số lượng ghế']} vé)</td>
+          <td>${r['Điểm đón']} → ${r['Điểm trả']}</td>
+          <td><strong style="color:#10b981;">${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(r['Tổng tiền'])}</strong></td>
+          <td><span class="badge ${r['Thanh toán'] === 'Đã thanh toán' ? 'badge-success' : 'badge-warning'}">${r['Thanh toán']}</span></td>
+          <td><span class="badge ${badgeClass}">${r['Trạng thái vé']}</span></td>
+          <td>
+            <button class="btn btn-secondary" style="padding: 4px 8px;" onclick="openEditTicketModal('${r['Mã vé']}'); event.stopPropagation();" title="Chỉnh sửa vé"><i class="fa-solid fa-pen"></i> Sửa</button>
+            <button class="btn btn-secondary" style="padding: 4px 8px;" onclick="viewTicket('${r['Mã vé']}')" title="Xem vé QR"><i class="fa-solid fa-qrcode"></i> Vé QR</button>
+            ${r['Trạng thái vé'] !== 'Đã lên xe' && r['Trạng thái vé'] !== 'Đã hủy' ? `
+              <button class="btn btn-success" style="padding: 4px 8px;" onclick="quickCheckIn('${r['Mã vé']}')" title="Soát vé nhanh"><i class="fa-solid fa-circle-check"></i> Soát Vé</button>
+            ` : ''}
+            ${r['Trạng thái vé'] !== 'Đã hủy' ? `
+              <button class="btn btn-danger" style="padding: 4px 8px;" onclick="cancelTicket('${r['Mã vé']}')" title="Hủy vé"><i class="fa-solid fa-ban"></i> Hủy</button>
+            ` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function closeModal() {
+    document.getElementById('datVeModal').style.display = 'none';
+  }
+
+  function openEditTicketModal(maVe, event) {
+    if (event) event.stopPropagation();
+    const ticket = datVeCache.find(r => r['Mã vé'] === maVe);
+    if (!ticket) return;
+
+    document.getElementById('editMaVeTitle').innerText = ticket['Mã vé'];
+    document.getElementById('editMaVe').value = ticket['Mã vé'];
+    document.getElementById('editMaChuyen').value = ticket['Mã chuyến'];
+    document.getElementById('editSoGhe').value = ticket['Số ghế đặt'];
+    document.getElementById('editSDT').value = ticket['Khách hàng'];
+    document.getElementById('editTenKhach').value = ticket['Tên khách hàng'];
+    document.getElementById('editDiemDon').value = ticket['Điểm đón'];
+    document.getElementById('editDiemTra').value = ticket['Điểm trả'];
+    document.getElementById('editTongTien').value = ticket['Tổng tiền'];
+    document.getElementById('editThanhToan').value = ticket['Thanh toán'] || 'Đã thanh toán';
+    document.getElementById('editTrangThaiVe').value = ticket['Trạng thái vé'] || 'Đã xác nhận';
+
+    const loaiXe = selectedTripObj ? (selectedTripObj['Loại xe'] || '') : '';
+    const editRoomGrp = document.getElementById('editRoomTypeGroup');
+    if (loaiXe.includes('24') || loaiXe.includes('phòng')) {
+      editRoomGrp.style.display = 'block';
+      document.getElementById('editRoomTypeSelect').value = ticket['Loại phòng'] || '1 khách';
+    } else {
+      editRoomGrp.style.display = 'none';
+    }
+
+    document.getElementById('editTicketModal').style.display = 'flex';
+  }
+
+  function closeEditModal() {
+    document.getElementById('editTicketModal').style.display = 'none';
+  }
+
+  function updateLocalTripSeatCounts(maChuyen) {
+    if (!maChuyen || !masterDataCache) return;
+    const chuyen = (availableTripsList || []).find(c => c['Mã chuyến'] === maChuyen) || (masterDataCache.lichChay || []).find(c => c['Mã chuyến'] === maChuyen);
+    if (!chuyen) return;
+
+    const tongSoGhe = Number(chuyen['Tổng số ghế']) || 34;
+    const tripTickets = datVeCache.filter(dv => String(dv['Mã chuyến']) === String(maChuyen) && dv['Trạng thái vé'] !== 'Đã hủy');
+
+    let bookedCount = 0;
+    tripTickets.forEach(t => {
+      bookedCount += Number(t['Số lượng ghế']) || 1;
+    });
+
+    const gheTrongMoi = Math.max(0, tongSoGhe - bookedCount);
+    chuyen['Số ghế trống'] = gheTrongMoi;
+
+    const masterTrip = (masterDataCache.lichChay || []).find(c => c['Mã chuyến'] === maChuyen);
+    if (masterTrip) {
+      masterTrip['Số ghế trống'] = gheTrongMoi;
+    }
+
+    renderTripCards(availableTripsList);
+  }
+
+  /* OPTIMISTIC UI SLA UPDATE FOR FASTER USER EXPERIENCE (< 50ms) */
+  function handleSaveEdit(e) {
+    e.preventDefault();
+    const maVe = document.getElementById('editMaVe').value;
+    const maChuyen = document.getElementById('editMaChuyen').value;
+    const data = {
+      'Mã vé': maVe,
+      'Mã chuyến': maChuyen,
+      'Số ghế đặt': document.getElementById('editSoGhe').value,
+      'Khách hàng': document.getElementById('editSDT').value.trim(),
+      'Tên khách hàng': document.getElementById('editTenKhach').value.trim(),
+      'Điểm đón': document.getElementById('editDiemDon').value.trim(),
+      'Điểm trả': document.getElementById('editDiemTra').value.trim(),
+      'Tổng tiền': Number(document.getElementById('editTongTien').value),
+      'Thanh toán': document.getElementById('thanhToan').value,
+      'Trạng thái vé': document.getElementById('editTrangThaiVe').value,
+      'Loại phòng': document.getElementById('editRoomTypeSelect') ? document.getElementById('editRoomTypeSelect').value : '1 khách'
+    };
+
+    const idx = datVeCache.findIndex(r => r['Mã vé'] === maVe);
+    if (idx !== -1) {
+      datVeCache[idx] = { ...datVeCache[idx], ...data };
+    }
+    filterHistoryTable();
+    updateLocalTripSeatCounts(maChuyen);
+    if (selectedTripObj) renderDynamicSeatMap(selectedTripObj);
+    closeEditModal();
+
+    google.script.run
+      .withFailureHandler(err => alert('Lỗi cập nhật vé: ' + err.message))
+      .saveDatVe(data);
+  }
+
+  function deleteTicketInEdit() {
+    const maVe = document.getElementById('editMaVe').value;
+    if (confirm(`Bạn có chắc chắn muốn HỦY/XÓA vé [${maVe}]?`)) {
+      cancelTicket(maVe);
+      closeEditModal();
+    }
+  }
+
+  function viewTicket(maVe) {
+    const ticket = datVeCache.find(r => r['Mã vé'] === maVe);
+    if (!ticket) return;
+
+    document.getElementById('ticketMaVe').innerText = ticket['Mã vé'];
+    document.getElementById('ticketTuyen').innerText = ticket['Tên tuyến'];
+    document.getElementById('ticketKhach').innerText = ticket['Tên khách hàng'];
+    document.getElementById('ticketSDT').innerText = ticket['Khách hàng'];
+    document.getElementById('ticketGhe').innerText = `${ticket['Số ghế đặt']} ${ticket['Loại phòng'] === '2 khách' ? '(Phòng Đôi 2 Khách)' : ''}`;
+    document.getElementById('ticketKhoiHanh').innerText = `${cleanTime(ticket['Giờ xuất bến'])} - ${cleanDate(ticket['Ngày chạy'])}`;
+    document.getElementById('ticketXe').innerText = ticket['Biển số xe'] || 'Xe chưa phân công';
+    document.getElementById('ticketDon').innerText = ticket['Điểm đón'];
+    document.getElementById('ticketTra').innerText = ticket['Điểm trả'];
+    document.getElementById('ticketQRImage').src = ticket['Mã QR'];
+    document.getElementById('ticketStatusBadge').innerText = ticket['Trạng thái vé'];
+
+    document.getElementById('qrModal').style.display = 'flex';
+  }
+
+  function closeQRModal() {
+    document.getElementById('qrModal').style.display = 'none';
+  }
+
+  /* OPTIMISTIC UI SLA UPDATE FOR CREATING NEW BOOKING (< 50ms) */
+  function handleSave(e) {
+    e.preventDefault();
+    if (selectedSeats.length === 0) {
+      alert('Vui lòng chọn ít nhất 1 vị trí ghế!');
+      return;
+    }
+
+    const sdtInput = document.getElementById('khachHangSDT').value.trim();
+    if (!/^[0][0-9]{9}$/.test(sdtInput)) {
+      alert('Số điện thoại không hợp lệ! Vui lòng nhập đúng 10 chữ số bắt đầu bằng số 0.');
+      return;
+    }
+
+    const maChuyen = document.getElementById('maChuyen').value;
+    const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
+    const randHex = Math.floor(1000 + Math.random() * 9000);
+    const tempMaVe = `VE-${dateStr}-${randHex}`;
+
+    const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+    const data = {
+      'Mã vé': tempMaVe,
+      'Mã chuyến': maChuyen,
+      'Khách hàng': sdtInput,
+      'Tên khách hàng': document.getElementById('tenKhachHang').value.trim(),
+      'Số ghế đặt': selectedSeats.join(', '),
+      'Số lượng ghế': selectedSeats.length,
+      'Điểm đón': document.getElementById('diemDon').value.trim(),
+      'Điểm trả': document.getElementById('diemTra').value.trim(),
+      'Tổng tiền': Number(document.getElementById('tongTien').value),
+      'Thanh toán': document.getElementById('thanhToan').value,
+      'Trạng thái vé': document.getElementById('trangThaiVe').value,
+      'Loại phòng': document.getElementById('roomTypeSelect') ? document.getElementById('roomTypeSelect').value : '1 khách',
+      'Mã QR': `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${tempMaVe}`,
+      'Thời gian đặt': nowStr,
+      'Tên tuyến': selectedTripObj ? (selectedTripObj['Tên tuyến'] || 'Sài Gòn - Bình Định') : 'Sài Gòn - Bình Định',
+      'Ngày chạy': selectedTripObj ? selectedTripObj['Ngày chạy'] : '',
+      'Giờ xuất bến': selectedTripObj ? selectedTripObj['Giờ xuất bến'] : '19:00',
+      'Biển số xe': selectedTripObj ? selectedTripObj['Biển số xe'] : ''
+    };
+
+    // Optimistic UI Updates
+    datVeCache.unshift(data);
+    filterHistoryTable();
+    updateLocalTripSeatCounts(maChuyen);
+    if (selectedTripObj) renderDynamicSeatMap(selectedTripObj);
+    selectedSeats = [];
+    closeModal();
+
+    google.script.run
+      .withFailureHandler(err => alert('Lỗi: ' + err.message))
+      .saveDatVe(data);
+  }
+
+  function quickCheckIn(maVe) {
+    if (confirm(`Xác nhận soát vé cho hành khách có mã vé [${maVe}]?`)) {
+      const idx = datVeCache.findIndex(r => r['Mã vé'] === maVe);
+      if (idx !== -1) {
+        datVeCache[idx]['Trạng thái vé'] = 'Đã lên xe';
+        filterHistoryTable();
+        if (selectedTripObj) renderDynamicSeatMap(selectedTripObj);
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.message) alert(res.message);
+        })
+        .withFailureHandler(err => alert('Lỗi soát vé: ' + err.message))
+        .checkInTicket(maVe);
+    }
+  }
+
+  function cancelTicket(maVe) {
+    if (confirm(`Bạn có chắc chắn muốn HỦY vé [${maVe}]?`)) {
+      const idx = datVeCache.findIndex(r => r['Mã vé'] === maVe);
+      let maChuyen = '';
+      if (idx !== -1) {
+        maChuyen = datVeCache[idx]['Mã chuyến'];
+        datVeCache[idx]['Trạng thái vé'] = 'Đã hủy';
+        filterHistoryTable();
+        if (maChuyen) updateLocalTripSeatCounts(maChuyen);
+        if (selectedTripObj) renderDynamicSeatMap(selectedTripObj);
+      }
+
+      google.script.run
+        .withFailureHandler(err => alert('Lỗi: ' + err.message))
+        .cancelDatVe(maVe);
+    }
+  }
+</script>

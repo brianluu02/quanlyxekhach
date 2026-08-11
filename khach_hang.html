@@ -1,0 +1,149 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <h2>Danh bạ Khách hàng (CRM)</h2>
+  <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-user-plus"></i> Thêm Khách Hàng</button>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <input type="text" id="searchInput" class="form-control" placeholder="Tìm kiếm theo Tên, Số điện thoại hoặc Email..." onkeyup="filterCustomers()">
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Số điện thoại (Key)</th>
+          <th>Tên khách hàng</th>
+          <th>Email (Nhận vé điện tử)</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="khTableBody">
+        <tr><td colspan="4" style="text-align:center;">Đang tải danh bạ...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Form -->
+<div id="khModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm mới Khách hàng</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="khForm" onsubmit="handleSave(event)">
+      <div class="form-group">
+        <label>Số điện thoại khách hàng</label>
+        <input type="tel" id="soDienThoai" class="form-control" required placeholder="0988111222">
+      </div>
+      <div class="form-group">
+        <label>Họ và Tên khách hàng</label>
+        <input type="text" id="tenKhachHang" class="form-control" required placeholder="Nguyễn Thị Hoa">
+      </div>
+      <div class="form-group">
+        <label>Email (Nhận vé điện tử)</label>
+        <input type="email" id="email" class="form-control" placeholder="hoanguyen@gmail.com">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu khách hàng</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let khListCache = [];
+
+  window.addEventListener('DOMContentLoaded', loadData);
+
+  function loadData() {
+    google.script.run
+      .withSuccessHandler(data => {
+        khListCache = data;
+        renderTable(data);
+      })
+      .getKhachHangList();
+  }
+
+  function filterCustomers() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = khListCache.filter(r => 
+      String(r['Tên khách hàng']).toLowerCase().includes(q) ||
+      String(r['Số điện thoại']).includes(q) ||
+      String(r['Email']).toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  function renderTable(list) {
+    const tbody = document.getElementById('khTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Chưa có khách hàng nào</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong style="color: #3b82f6;">${r['Số điện thoại']}</strong></td>
+        <td>${r['Tên khách hàng']}</td>
+        <td>${r['Email'] || '<span style="color:var(--text-muted);">Chưa nhập</span>'}</td>
+        <td>
+          <button class="btn btn-warning" style="padding: 4px 8px;" onclick="editRow('${r['Số điện thoại']}')"><i class="fa-solid fa-pen"></i></button>
+          <button class="btn btn-danger" style="padding: 4px 8px;" onclick="deleteRow('${r['Số điện thoại']}')"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function openModal() {
+    document.getElementById('khForm').reset();
+    document.getElementById('soDienThoai').removeAttribute('readonly');
+    document.getElementById('modalTitle').innerText = 'Thêm mới Khách hàng';
+    document.getElementById('khModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('khModal').style.display = 'none';
+  }
+
+  function editRow(sdt) {
+    const item = khListCache.find(r => r['Số điện thoại'] === sdt);
+    if (!item) return;
+
+    document.getElementById('soDienThoai').value = item['Số điện thoại'];
+    document.getElementById('soDienThoai').setAttribute('readonly', 'readonly');
+    document.getElementById('tenKhachHang').value = item['Tên khách hàng'];
+    document.getElementById('email').value = item['Email'];
+
+    document.getElementById('modalTitle').innerText = 'Chỉnh sửa Khách hàng';
+    document.getElementById('khModal').style.display = 'flex';
+  }
+
+  function handleSave(e) {
+    e.preventDefault();
+    const data = {
+      'Số điện thoại': document.getElementById('soDienThoai').value,
+      'Tên khách hàng': document.getElementById('tenKhachHang').value,
+      'Email': document.getElementById('email').value
+    };
+
+    google.script.run
+      .withSuccessHandler(() => {
+        closeModal();
+        loadData();
+      })
+      .withFailureHandler(err => alert('Lỗi: ' + err.message))
+      .saveKhachHang(data);
+  }
+
+  function deleteRow(sdt) {
+    if (confirm(`Bạn có chắc muốn xóa khách hàng [${sdt}]?`)) {
+      google.script.run
+        .withSuccessHandler(() => loadData())
+        .withFailureHandler(err => alert('Lỗi: ' + err.message))
+        .deleteKhachHang(sdt);
+    }
+  }
+</script>

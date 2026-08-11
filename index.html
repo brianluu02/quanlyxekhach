@@ -1,0 +1,154 @@
+<style>
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .kpi-icon.blue { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+  .kpi-icon.green { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+  .kpi-icon.yellow { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+  .kpi-icon.purple { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+
+  .kpi-data h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .kpi-data p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon green"><i class="fa-solid fa-money-bill-wave"></i></div>
+    <div class="kpi-data">
+      <h3 id="kpiRevenue">0 ₫</h3>
+      <p>Tổng Doanh thu Vé</p>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon blue"><i class="fa-solid fa-ticket"></i></div>
+    <div class="kpi-data">
+      <h3 id="kpiTickets">0</h3>
+      <p>Số Vé đã bán</p>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon yellow"><i class="fa-solid fa-bus-simple"></i></div>
+    <div class="kpi-data">
+      <h3 id="kpiTrips">0</h3>
+      <p>Tổng Chuyến xe</p>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon purple"><i class="fa-solid fa-percent"></i></div>
+    <div class="kpi-data">
+      <h3 id="kpiOccupancy">0%</h3>
+      <p>Tỷ lệ Lấp đầy Chỗ</p>
+    </div>
+  </div>
+</div>
+
+<div class="charts-grid">
+  <div class="card">
+    <h3 style="margin-bottom: 16px;">Doanh thu theo Tuyến Đường (VND)</h3>
+    <canvas id="routeChart" height="220"></canvas>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom: 16px;">Phân bổ Trạng thái Chuyến</h3>
+    <canvas id="statusChart" height="220"></canvas>
+  </div>
+</div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    google.script.run
+      .withSuccessHandler(renderDashboard)
+      .withFailureHandler(err => alert('Lỗi tải dữ liệu Dashboard: ' + err.message))
+      .getDashboardMetrics();
+  });
+
+  function renderDashboard(data) {
+    document.getElementById('kpiRevenue').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(data.tongDoanhThu);
+    document.getElementById('kpiTickets').innerText = data.tongVeBan;
+    document.getElementById('kpiTrips').innerText = data.tongSoChuyen;
+    document.getElementById('kpiOccupancy').innerText = data.tyLeLapDay + '%';
+
+    // Chart 1: Doanh thu theo tuyến
+    new Chart(document.getElementById('routeChart'), {
+      type: 'bar',
+      data: {
+        labels: data.revenueByRoute.labels,
+        datasets: [{
+          label: 'Doanh thu (VND)',
+          data: data.revenueByRoute.values,
+          backgroundColor: '#3b82f6',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+          x: { ticks: { color: '#94a3b8' }, grid: { color: 'transparent' } }
+        }
+      }
+    });
+
+    // Chart 2: Trạng thái chuyến
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: data.tripStatus.labels,
+        datasets: [{
+          data: data.tripStatus.values,
+          backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#64748b', '#ef4444']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#94a3b8' } } }
+      }
+    });
+  }
+</script>

@@ -1,0 +1,132 @@
+<style>
+  .scanner-container {
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #reader {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px dashed var(--primary);
+    background: #0f172a;
+  }
+
+  .result-card {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: left;
+    background: #1e293b;
+    border: 1px solid var(--border-color);
+  }
+
+  .result-card.success { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+  .result-card.error { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+</style>
+
+<div class="scanner-container">
+  <h2 style="margin-bottom: 8px;">Soát Vé Điện Tử (Mã QR)</h2>
+  <p style="color: var(--text-muted); margin-bottom: 20px;">Đưa mã QR trên vé điện tử của khách hàng trước camera hoặc nhập thủ công Mã vé</p>
+
+  <div class="card" style="margin-bottom: 20px;">
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="manualTicketInput" class="form-control" placeholder="Nhập Mã vé (Ví dụ: VE-98A1B2C3)..." onkeypress="if(event.key === 'Enter') handleManualCheckIn()">
+      <button class="btn btn-primary" onclick="handleManualCheckIn()"><i class="fa-solid fa-magnifying-glass"></i> Soát Vé</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="reader"></div>
+    <div style="margin-top: 12px;">
+      <button class="btn btn-secondary" onclick="startScanner()"><i class="fa-solid fa-camera"></i> Bật Camera Quét QR</button>
+      <button class="btn btn-danger" onclick="stopScanner()"><i class="fa-solid fa-power-off"></i> Tắt Camera</button>
+    </div>
+  </div>
+
+  <div id="resultCard" class="result-card">
+    <h3 id="resultTitle" style="margin-bottom: 8px;">Kết Quả Soát Vé</h3>
+    <p id="resultMessage" style="font-size: 0.95rem; margin-bottom: 12px;"></p>
+    
+    <div id="ticketDetails" style="display: none; line-height: 1.6; border-top: 1px dashed var(--border-color); padding-top: 12px;">
+      <div><strong>Mã vé:</strong> <span id="resMaVe"></span></div>
+      <div><strong>Hành khách:</strong> <span id="resKhach"></span></div>
+      <div><strong>Số điện thoại:</strong> <span id="resSDT"></span></div>
+      <div><strong>Số ghế đặt:</strong> <strong style="color:#3b82f6;" id="resGhe"></strong></div>
+      <div><strong>Tuyến xe:</strong> <span id="resTuyen"></span></div>
+      <div><strong>Biển số xe:</strong> <span id="resXe"></span></div>
+      <div><strong>Bến đón - Trả:</strong> <span id="resDonTra"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let html5QrcodeScanner = null;
+
+  function startScanner() {
+    if (html5QrcodeScanner) return;
+    
+    html5QrcodeScanner = new Html5Qrcode("reader");
+    html5QrcodeScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      (decodedText) => {
+        stopScanner();
+        processCheckIn(decodedText);
+      },
+      (errorMessage) => {}
+    ).catch(err => alert("Không thể mở Camera: " + err));
+  }
+
+  function stopScanner() {
+    if (html5QrcodeScanner) {
+      html5QrcodeScanner.stop().then(() => {
+        html5QrcodeScanner = null;
+      }).catch(err => { html5QrcodeScanner = null; });
+    }
+  }
+
+  function handleManualCheckIn() {
+    const maVe = document.getElementById('manualTicketInput').value.trim();
+    if (!maVe) {
+      alert('Vui lòng nhập Mã vé!');
+      return;
+    }
+    processCheckIn(maVe);
+  }
+
+  function processCheckIn(maVe) {
+    google.script.run
+      .withSuccessHandler(res => displayResult(res))
+      .withFailureHandler(err => alert('Lỗi kiểm tra vé: ' + err.message))
+      .checkInTicket(maVe);
+  }
+
+  function displayResult(res) {
+    const card = document.getElementById('resultCard');
+    const title = document.getElementById('resultTitle');
+    const msg = document.getElementById('resultMessage');
+    const details = document.getElementById('ticketDetails');
+
+    card.style.display = 'block';
+    card.className = 'result-card ' + (res.success ? 'success' : 'error');
+
+    title.innerText = res.success ? 'THÀNH CÔNG - HÀNH KHÁCH LÊN XE' : 'THẤT BẠI - VÉ KHÔNG HỢP LỆ';
+    msg.innerText = res.message;
+
+    if (res.ticket) {
+      details.style.display = 'block';
+      document.getElementById('resMaVe').innerText = res.ticket['Mã vé'];
+      document.getElementById('resKhach').innerText = res.ticket['Tên khách hàng'];
+      document.getElementById('resSDT').innerText = res.ticket['Khách hàng'];
+      document.getElementById('resGhe').innerText = res.ticket['Số ghế đặt'];
+      document.getElementById('resTuyen').innerText = res.ticket['Tên tuyến'];
+      document.getElementById('resXe').innerText = res.ticket['Biển số xe'];
+      document.getElementById('resDonTra').innerText = `${res.ticket['Điểm đón']} -> ${res.ticket['Điểm trả']}`;
+    } else {
+      details.style.display = 'none';
+    }
+  }
+</script>

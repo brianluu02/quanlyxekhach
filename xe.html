@@ -1,0 +1,285 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+  <h2>Quản lý Đội xe & Hạn Đăng kiểm Phương tiện</h2>
+  <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Thêm Phương Tiện</button>
+</div>
+
+<!-- Ô Tìm Kiếm Nhanh & Lọc Xe -->
+<div class="card" style="margin-bottom: 16px; padding: 12px 16px;">
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
+    <input type="text" id="xeSearchInput" class="form-control"
+      placeholder="Tìm kiếm nhanh theo Biển số xe, Loại xe hoặc Ghi chú bảo dưỡng..." onkeyup="filterXeTable()">
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Biển số xe</th>
+          <th>Loại xe & Cấu hình sơ đồ</th>
+          <th>Tổng ghế</th>
+          <th>Hạn đăng kiểm</th>
+          <th>Cảnh báo đăng kiểm</th>
+          <th>Vé đã bán / Trống</th>
+          <th>Trạng thái xe</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="xeTableBody">
+        <tr>
+          <td colspan="8" style="text-align:center;">Đang tải dữ liệu...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Form Thêm/Chỉnh sửa Xe -->
+<div id="xeModal" class="modal">
+  <div class="modal-content" style="max-width: 640px;">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm mới Phương tiện Xe</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="xeForm" onsubmit="handleSave(event)">
+      <div class="form-group">
+        <label>Biển số xe (Key)</label>
+        <input type="text" id="bienSoXe" class="form-control" required placeholder="51B-123.45">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label>Loại xe mẫu</label>
+          <select id="loaiXe" class="form-control" onchange="autoUpdateSeats()">
+            <option value="Limousine VIP 24 phòng">Limousine VIP 24 phòng (2 Dãy: AD01-AD06, BD01-BD06...)</option>
+            <option value="Limousine VIP 22 phòng">Limousine VIP 22 phòng (2 Dãy: AD01-AD05, BD01-BD06...)</option>
+            <option value="Limousine VIP 32 phòng">Limousine VIP 32 phòng (3 Dãy: AD01-AD05, BD01-BD06, CD01-CD05...)</option>
+            <option value="Limousine 34 phòng">Limousine 34 phòng (3 Dãy: AD01-AD06, BD01-BD05, CD01-CD06...)</option>
+            <option value="Giường nằm 36 chỗ">Giường nằm 36 chỗ (3 Dãy: AD01-AD06, BD01-BD06, CD01-CD06...)</option>
+            <option value="Giường nằm 44 chỗ">Giường nằm 44 chỗ (3 Dãy: AD01-AD07, BD01-BD08, CD01-CD07...)</option>
+            <option value="Tùy chỉnh khác">Tùy chỉnh khác...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tổng số ghế / phòng chính</label>
+          <input type="number" id="tongSoGhe" class="form-control" required value="24">
+        </div>
+      </div>
+
+      <!-- Khai báo cấu hình Sơ đồ & Dãy ghế tùy biến -->
+      <div
+        style="background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 14px;">
+        <label style="color: var(--primary); font-weight: 700; margin-bottom: 8px; display: block;">
+          <i class="fa-solid fa-sliders"></i> Cấu Hình Dãy Ghế & Sơ Đồ Xe Tùy Biến
+        </label>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <div class="form-group" style="margin:0;">
+            <label>Số dãy ghế (Cột)</label>
+            <select id="soDayGhe" class="form-control">
+              <option value="2">2 Dãy (Trái - Phải)</option>
+              <option value="3">3 Dãy (Trái - Giữa - Phải)</option>
+              <option value="4">4 Dãy</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Ghế luồng ngoại lệ</label>
+            <input type="number" id="soGheLuong" class="form-control" value="5" min="0" max="15">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Phòng đôi (Vé 2 khách)</label>
+            <select id="phongDoi" class="form-control">
+              <option value="Có">Có hỗ trợ</option>
+              <option value="Không">Không</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label>Ngày hết hạn đăng kiểm</label>
+          <input type="date" id="ngayHetHanDangKiem" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Trạng thái vận hành</label>
+          <select id="trangThaiXe" class="form-control">
+            <option value="Sẵn sàng">Sẵn sàng</option>
+            <option value="Đang chạy">Đang chạy</option>
+            <option value="Bảo trì">Bảo trì / Sửa chữa</option>
+            <option value="Quá hạn đăng kiểm">Quá hạn đăng kiểm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ghi chú bảo dưỡng / sửa chữa</label>
+        <input type="text" id="ghiChuBaoDuong" class="form-control"
+          placeholder="Lưu vết lịch sử sửa chữa hoặc lưu ý xe...">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu thông tin xe</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let xeListCache = [];
+
+  window.addEventListener('DOMContentLoaded', loadData);
+
+  function loadData() {
+    google.script.run
+      .withSuccessHandler(data => {
+        xeListCache = data;
+        renderTable(data);
+      })
+      .getXeList();
+  }
+
+  function filterXeTable() {
+    const q = document.getElementById('xeSearchInput').value.toLowerCase().trim();
+    const filtered = xeListCache.filter(r =>
+      String(r['Biển số xe']).toLowerCase().includes(q) ||
+      String(r['Loại xe']).toLowerCase().includes(q) ||
+      String(r['Ghi chú bảo dưỡng'] || '').toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  function autoUpdateSeats() {
+    const lx = document.getElementById('loaiXe').value;
+    if (lx.includes('22')) {
+      document.getElementById('tongSoGhe').value = 22;
+      document.getElementById('soDayGhe').value = '2';
+      document.getElementById('soGheLuong').value = 5;
+      document.getElementById('phongDoi').value = 'Có';
+    } else if (lx.includes('24')) {
+      document.getElementById('tongSoGhe').value = 24;
+      document.getElementById('soDayGhe').value = '2';
+      document.getElementById('soGheLuong').value = 5;
+      document.getElementById('phongDoi').value = 'Có';
+    } else if (lx.includes('32')) {
+      document.getElementById('tongSoGhe').value = 32;
+      document.getElementById('soDayGhe').value = '3';
+      document.getElementById('soGheLuong').value = 5;
+      document.getElementById('phongDoi').value = 'Không';
+    } else if (lx.includes('34')) {
+      document.getElementById('tongSoGhe').value = 34;
+      document.getElementById('soDayGhe').value = '3';
+      document.getElementById('soGheLuong').value = 5;
+      document.getElementById('phongDoi').value = 'Không';
+    } else if (lx.includes('36')) {
+      document.getElementById('tongSoGhe').value = 36;
+      document.getElementById('soDayGhe').value = '3';
+      document.getElementById('soGheLuong').value = 5;
+      document.getElementById('phongDoi').value = 'Không';
+    } else if (lx.includes('44')) {
+      document.getElementById('tongSoGhe').value = 44;
+      document.getElementById('soDayGhe').value = '3';
+      document.getElementById('soGheLuong').value = 5;
+      document.getElementById('phongDoi').value = 'Không';
+    }
+  }
+
+  function renderTable(list) {
+    const tbody = document.getElementById('xeTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Chưa có xe nào trong hệ thống</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => {
+      let stBadge = 'badge-success';
+      if (r['Trạng thái xe'] === 'Đang chạy') stBadge = 'badge-info';
+      if (r['Trạng thái xe'] === 'Bảo trì') stBadge = 'badge-warning';
+      if (r['Trạng thái xe'] === 'Quá hạn đăng kiểm') stBadge = 'badge-danger';
+
+      const layoutMoTa = r['LayoutConfig'] ? r['LayoutConfig'].moTa : '';
+
+      return `
+        <tr>
+          <td><strong style="color: #3b82f6;">${r['Biển số xe']}</strong></td>
+          <td><strong>${r['Loại xe']}</strong><br><small style="color: var(--text-muted);">${layoutMoTa}</small></td>
+          <td><strong>${r['Tổng số ghế']} chỗ</strong></td>
+          <td>${r['Ngày hết hạn đăng kiểm'] || '<span style="color:var(--text-muted);">Chưa nhập</span>'}</td>
+          <td><span class="badge ${r['WarningBadgeClass'] || 'badge-success'}">${r['Mức độ cảnh báo'] || 'Bình thường'}</span></td>
+          <td><strong style="color: #f59e0b;">${r['Số ghế đã bán']}</strong> / <span style="color: #10b981;">trống ${r['Số ghế còn trống']}</span></td>
+          <td><span class="badge ${stBadge}">${r['Trạng thái xe']}</span></td>
+          <td>
+            <button class="btn btn-warning" style="padding: 3px 6px;" onclick="editRow('${r['Biển số xe']}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger" style="padding: 3px 6px;" onclick="deleteRow('${r['Biển số xe']}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openModal() {
+    document.getElementById('xeForm').reset();
+    document.getElementById('bienSoXe').removeAttribute('readonly');
+    document.getElementById('modalTitle').innerText = 'Thêm mới Phương tiện Xe';
+    autoUpdateSeats();
+    document.getElementById('xeModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('xeModal').style.display = 'none';
+  }
+
+  function editRow(bienSo) {
+    const item = xeListCache.find(r => r['Biển số xe'] === bienSo);
+    if (!item) return;
+
+    document.getElementById('bienSoXe').value = item['Biển số xe'];
+    document.getElementById('bienSoXe').setAttribute('readonly', 'readonly');
+    document.getElementById('loaiXe').value = item['Loại xe'] || 'Limousine 34 phòng';
+    document.getElementById('tongSoGhe').value = item['Tổng số ghế'] || 34;
+    document.getElementById('soDayGhe').value = item['Số dãy ghế'] || (String(item['Loại xe']).includes('24') ? '2' : '3');
+    document.getElementById('soGheLuong').value = item['Số ghế luồng'] || 5;
+    document.getElementById('phongDoi').value = item['Phòng đôi'] || (String(item['Loại xe']).includes('24') ? 'Có' : 'Không');
+    document.getElementById('ngayHetHanDangKiem').value = item['Ngày hết hạn đăng kiểm'] || '';
+    document.getElementById('trangThaiXe').value = item['Trạng thái xe'];
+    document.getElementById('ghiChuBaoDuong').value = item['Ghi chú bảo dưỡng'] || '';
+
+    document.getElementById('modalTitle').innerText = 'Chỉnh sửa Phương tiện Xe';
+    document.getElementById('xeModal').style.display = 'flex';
+  }
+
+  function handleSave(e) {
+    e.preventDefault();
+    const data = {
+      'Biển số xe': document.getElementById('bienSoXe').value,
+      'Loại xe': document.getElementById('loaiXe').value,
+      'Tổng số ghế': Number(document.getElementById('tongSoGhe').value),
+      'Số dãy ghế': Number(document.getElementById('soDayGhe').value),
+      'Số ghế luồng': Number(document.getElementById('soGheLuong').value),
+      'Phòng đôi': document.getElementById('phongDoi').value,
+      'Ngày hết hạn đăng kiểm': document.getElementById('ngayHetHanDangKiem').value,
+      'Trạng thái xe': document.getElementById('trangThaiXe').value,
+      'Ghi chú bảo dưỡng': document.getElementById('ghiChuBaoDuong').value
+    };
+
+    google.script.run
+      .withSuccessHandler(() => {
+        closeModal();
+        loadData();
+      })
+      .withFailureHandler(err => alert('Lỗi: ' + err.message))
+      .saveXe(data);
+  }
+
+  function deleteRow(bienSo) {
+    if (confirm(`Bạn có chắc muốn xóa xe [${bienSo}]?`)) {
+      google.script.run
+        .withSuccessHandler(() => loadData())
+        .withFailureHandler(err => alert('Lỗi: ' + err.message))
+        .deleteXe(bienSo);
+    }
+  }
+</script>
